@@ -65,6 +65,7 @@ function insideMesh(s, p) {
 
   console.log("solid letters");
   p = await build({ style: "solid", backing: "none", text: "42", letterH: 100, depth: 12, mount: "pins" });
+  check((MF.sign.cad || []).some(g => g.name === "LETTERS"), "solid letters keep their cut outline");
   const pins = p[0].solid, pb = C.solidBounds(pins);
   check(good(p) && near(pb.mx[1], 12, 0.01), "12 mm thick, laid on their backs", pb.mx[1].toFixed(2));
   const sp = await build({ mount: "keyhole" }), kh = await supportOf();
@@ -79,6 +80,7 @@ function insideMesh(s, p) {
 
   console.log("neon style");
   p = await build({ style: "neon", backing: "outline", text: "L", letterH: 60, depth: 10, strip: 6, wall: 1.6, holes: true });
+  check(["BOARD", "WALLS"].every(n => (MF.sign.cad || []).some(g => g.name === n)), "neon keeps the board and wall cut outlines");
   check(near(MF.sign.strip, 100, 0.5), "an L 60 mm tall needs 100 mm of strip (its two strokes)", MF.sign.strip.toFixed(1) + " mm");
   const walls = p.find(q => q.name === "Walls"), board = p.find(q => q.name === "Board");
   check(walls && board && near(C.solidBounds(walls.solid).mx[1], 12, 0.02), "walls 10 mm high on the board, the groove between them", walls && C.solidBounds(walls.solid).mx[1].toFixed(2));
@@ -89,6 +91,29 @@ function insideMesh(s, p) {
   check(!insideMesh(W2, [cx, 7, cz]) && insideMesh(W2, [cx + 3.8, 7, cz]), "the groove is 6 mm wide between 1.6 mm walls", `${insideMesh(W2, [cx, 7, cz]) ? "filled" : "empty"} in the middle, ${insideMesh(W2, [cx + 3.8, 7, cz]) ? "wall" : "empty"} 3.8 mm out`);
   await build({ text: "hi?" });
   check(MF.parts.length === 0 || /capitals/.test(MF.sign.lines.join(" ")), "letters the single-line font doesn't have say so");
+
+  console.log("halo, face and frame letters (LetterLabs)");
+  for (const style of ["halo", "face", "frame"]){
+    p = await build({ style, backing: "none", text: "AB", letterH: 60, depth: 20, mount: "none", holes: false });
+    const want = { halo:["FACE", "WALLS"], face:["FACE"], frame:["FRAME", "WALL"] }[style];
+    check(good(p) && flags(p), `${style} letters are a closed solid on the bed`, p.map(q => q.name).join(", "));
+    check(want.every(n => (MF.sign.cad || []).some(g => g.name === n)), `${style} keeps its cut layers`, want.join(", "));
+  }
+  p = await build({ style: "halo", backing: "none", text: "AB", letterH: 60, depth: 20, diffuser: 2, mount: "screw", holes: false });
+  check(p.some(q => q.name === "Halo letters") && /standoffs|raceway/.test(MF.sign.lines.join(" ")), "halo letters have a face, returns and mounting advice");
+  p = await build({ style: "frame", backing: "none", text: "AB", letterH: 60, depth: 12, wall: 2, ledge: 6, ledgeT: 2, mount: "none" });
+  check(MF.sign.cad.some(g => g.name === "FRAME") && /ledge/.test(MF.sign.lines.join(" ")), "the ledge frame keeps its outer edge and opening");
+
+  console.log("cut files, true size");
+  p = await build({ style: "channel", backing: "none", text: "AB", letterH: 60, depth: 20, mount: "keyhole", holes: true });
+  const cad = MF.sign.cad || [], layers = ["FACE", "WALLS", "BACK", "LEDGE"];
+  check(layers.every(n => cad.some(g => g.name === n)), "each channel part has its own outline layer", cad.map(g => g.name).join(", "));
+  const svg = MF.signCAD.svg(cad, "AB"), dxf = MF.signCAD.dxf(cad);
+  const mm = /width="([\d.]+)mm" height="([\d.]+)mm"/.exec(svg);
+  check(mm && +mm[1] > 100 && +mm[2] > 60 && layers.every(n => svg.includes(`data-layer="${n}"`)) && svg.includes('data-layer="LABELS"'), "SVG is true size in millimetres and keeps the layers, with labels apart", mm ? `${mm[1]} × ${mm[2]} mm` : "no size");
+  check(/\$INSUNITS\r\n70\r\n4/.test(dxf) && layers.every(n => dxf.includes(`2\r\n${n}\r\n70\r\n0`)), "DXF is in millimetres with the same named layers");
+  const placed = cad.flatMap(g => g.polys.map(q => q.outer)).flat();
+  check(placed.every(([x, y]) => isFinite(x) && isFinite(y)), "the cut outlines are the model's contour data, not a screenshot", `${placed.length} points`);
 
   const errs = env.errors.slice(e0).filter(e => !/navigation|Not implemented: HTMLMediaElement/.test(e));
   check(!errs.length, "no page errors", errs.slice(0, 2).join(" | "));

@@ -367,12 +367,16 @@ A card the size of a bank card (85.6 × 54 mm), or a European, US, Japanese, Aus
 
 ### Signs
 
-Under **Personalise**: house numbers, shop signs and room names, lit or not. Type up to four lines of text, pick a font and the letter height. It prints lying on its back.
+Under **Personalise**: house numbers, shop signs and room names, lit or not. Type up to four lines of text, pick a font and the letter height. It prints lying on its back. Pick a **letter style** from the six cards; the panel explains the one you chose and changes the settings to suit it.
 
-- **Solid letters.** Thick letters to screw or hang on a wall. On their own, each has a **keyhole** in its back (a screw in the wall, its head 5 mm out, and the letter hangs on it; letters 12 mm thick or more), or **holes for pins** (8 mm or more).
-- **Lit letters.** Hollow letters for an LED strip stuck round the inside of the walls. Each has a hole in its back for the wires and a keyhole to hang it from (the screw's head goes into the hollow and slides up). The **faces** print flat beside them, 1 mm thick in white or natural (the **Face filament**), and drop onto a ledge just inside the top. The ledge slopes at 45°, so nothing needs supports. The panel says how much LED strip you need.
-- **Neon style.** A groove for silicone LED neon strip (6 or 8 mm wide) along each letter, between two walls, on a board. It uses a single-line font, so capitals, digits and - + / . only. Holes at the ends of each stroke let the strip pass to the back; the panel works out the strip's length.
-- **Backing.** Separate letters, letters **joined by a rail**, **on a board**, or on a **board round the text** that follows the letters. A board gets screw holes at its top corners (lit letters on a board still hang from inside each letter).
+- **Solid.** Thick letters to screw or hang on a wall. On their own, each has a **keyhole** in its back (a screw in the wall, its head 5 mm out, and the letter hangs on it; letters 12 mm thick or more), or **holes for pins** (8 mm or more).
+- **Front-lit.** Hollow channel letters for an LED strip stuck round the inside of the walls. Each has a hole in its back for the wires and a keyhole to hang it from (the screw's head goes into the hollow and slides up). The **faces** print flat beside them, 1 mm thick in white or natural (the **Face filament**), and drop onto a ledge just inside the top. The ledge slopes at 45°, so nothing needs supports. The panel says how much LED strip you need.
+- **Halo.** A closed face with returns and an open back, for back-lit letters that spill light onto the wall. Mount them on standoffs or a raceway. Screw holes go through the face; hide the screws behind the letters.
+- **Face.** Flat face panels only, for printing thin or cutting from acrylic. Pair them with the **Ledge frame** style, or fit them into a metal or acrylic channel.
+- **Ledge frame.** The frame on its own: walls with an inner ledge, open at both sides, so a face or a back panel drops onto the ledge. Set the **Ledge width** and **Ledge thickness**. The download has the outer edge and the opening.
+- **Neon.** A groove for silicone LED neon strip (6 or 8 mm wide) along each letter, between two walls, on a board. It uses a single-line font, so capitals, digits and - + / . only. Holes at the ends of each stroke let the strip pass to the back; the panel works out the strip's length.
+- **Backing.** Separate letters, letters **joined by a rail**, **on a board**, or on a **board round the text** that follows the letters. A board gets screw holes at its top corners (lit letters on a board still hang from inside each letter). The styles without a back use separate parts.
+- **Cut files.** Every style keeps its outlines, so the Sign panel and the download include **true-size SVG and DXF** files in millimetres. Each part has its own named layer (`FACE`, `WALLS`, `BACK`, `LEDGE`, `LETTERS`, `BOARD`, `FRAME`, `WALL`); the `LABELS` layer holds only the part names, so switch it off before cutting. The files come from the model's own contours, not from a picture of the 3D view.
 
 A sign wider than your bed says so: make the letters smaller, or print separate letters.
 

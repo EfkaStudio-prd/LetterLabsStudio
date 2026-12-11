@@ -345,6 +345,19 @@ textarea.ta{resize:vertical;min-height:52px;font-size:13px}
 .seg.two{grid-template-columns:repeat(2,1fr)}
 .seg button{border:none;background:none;border-radius:7px;padding:7px 4px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+/* sign letter styles (LetterLabs): a gallery of little diagrams, not just words */
+.stylegallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 0}
+.stylecard{border:1px solid var(--line);background:var(--field);border-radius:10px;padding:6px 6px 7px;cursor:pointer;
+  display:grid;gap:3px;justify-items:center;text-align:center;line-height:1.2}
+.stylecard svg{width:100%;height:auto;max-height:38px;display:block}
+.stylecard b{font-size:12px}
+.stylecard span{font-size:10.5px;color:var(--muted)}
+.stylecard:hover{border-color:var(--accent);background:var(--accent-soft)}
+.stylecard[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+@media(max-width:420px){.stylegallery{grid-template-columns:repeat(2,1fr)}}
+/* the cut file drawn from the same contour data as the model, never from a screenshot */
+.cadprev{margin:8px 0 2px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);overflow:auto}
+.cadprev img{display:block;width:100%;height:auto;max-height:190px;object-fit:contain}
 .check{display:flex;gap:9px;align-items:center;margin:11px 0;font-weight:600;font-size:13px;cursor:pointer}
 .check input{accent-color:var(--accent);width:16px;height:16px}
 .drop{display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--line);border-radius:var(--r);
@@ -740,7 +753,20 @@ const FONTS = [
   { n:"Playfair Display", w:700 },
   { n:"Cinzel", w:700 },
   { n:"Orbitron", w:800 },
-  { n:"Press Start 2P", w:400 }
+  { n:"Press Start 2P", w:400 },
+  // advertising and signage faces (LetterLabs, Session 120): display, neon, condensed and technical
+  { n:"Monoton", w:400 },
+  { n:"Bungee Shade", w:400 },
+  { n:"Bungee Inline", w:400 },
+  { n:"Audiowide", w:400 },
+  { n:"Russo One", w:400 },
+  { n:"Black Ops One", w:400 },
+  { n:"Staatliches", w:400 },
+  { n:"Squada One", w:400 },
+  { n:"Rubik Mono One", w:400 },
+  { n:"Zen Dots", w:400 },
+  { n:"Michroma", w:400 },
+  { n:"Archivo Black", w:400 }
 ];
 /* The fonts are built into this file: fonts/ in the repository holds one WOFF2 file per font, weight and
    alphabet (from the @fontsource packages, copied by tools-fonts.js), and build.py packs them in below, so
@@ -1132,7 +1158,8 @@ const DEFAULTS = () => ({
     fit:{ gap:storedFit("move", 0.25) },
     relief:{ source:"ai", shape:"rect", width:100, base:2, height:5, subject:true, boost:1, flatten:0.15, contrast:1, smooth:1, invert:false, cell:0.3, border:3, rim:0.6, hole:false, holeDia:4, colour:"one", stand:false },
     sign:{ style:"channel", text:"BAR", font:Math.max(0, FONTS.findIndex(f => f.n === "Anton")), letterH:100, depth:25, wall:1.6, back:2,
-      diffuser:1, diffuserSlot:0, wallSlot:0, strip:6, backing:"none", margin:10, mount:"keyhole", holes:true, stand:false },
+      diffuser:1, diffuserSlot:0, wallSlot:0, strip:6, backing:"none", margin:10, mount:"keyhole", holes:true, stand:false,
+      ledge:6, ledgeT:2 },
     parts:{ kind:"servoMount", clearance:0.2, set:{} },          // the mechanical parts library (Session 82)
     flower:{ set:C.flower.clean({}), clearance:0.2, show:"lamp", bloom:0, petalSlot:1 },
     birdhouse:{ set:C.bird.clean({}), show:"house", roofSlot:1 },
@@ -9741,16 +9768,20 @@ function fixitFields(p){
   fitGapField(p);
 }
 
-/* ---------- 4d. signs (Session 38): solid letters, lit channel letters and neon style ----------
+/* ---------- 4d. signs (Session 38): solid, channel, halo, face, ledge frame and neon letters (LetterLabs) ----------
    Built lying on their backs, as they print. Letters are drawn on a canvas and traced like a name plate's; walls,
-   ledges and grooves are bands of a distance field. The neon style follows the single-line stroke font. */
+   ledges and grooves are bands of a distance field. The neon style follows the single-line stroke font.
+   Every style keeps its cut outlines in info.cad so the same drawing can leave as SVG and DXF. */
 let signInfo = null;
 async function buildSign(){
-  const S = state.base.sign, slot = clamp(state.base.slot, 0, state.slots.length-1), info = signInfo = { lines:[] }, say = t => info.lines.push(t);
+  const S = state.base.sign, slot = clamp(state.base.slot, 0, state.slots.length-1), info = signInfo = { lines:[], cad:[] }, say = t => info.lines.push(t);
   const g = fitGap(), Hl = clamp(S.letterH, 15, 400), text = String(S.text || "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean).slice(0, 4);
   if (!text.length){ say("Type the sign's text."); return []; }
   const depth = clamp(S.depth, 2, 80), back = clamp(S.back, 0.8, 10), wall = clamp(S.wall, 0.8, 6);
-  const parts = [], diffuserSlot = clamp(S.diffuserSlot, 0, state.slots.length-1);
+  const parts = [], diffuserSlot = clamp(S.diffuserSlot, 0, state.slots.length-1), cad = info.cad;
+  const areaOf = polys => polys.reduce((a, p) => a + Math.abs(C.area2(p.outer)) - p.holes.reduce((b, h) => b + Math.abs(C.area2(h)), 0), 0);
+  const loopLength = polys => polys.reduce((a, p) => a + [p.outer, ...p.holes].reduce((b, L) => b + L.reduce((c, q, i) => c + Math.hypot(q[0] - L[(i + 1) % L.length][0], q[1] - L[(i + 1) % L.length][1]), 0), 0), 0);
+  const addCad = (name, label, polys, colour) => { if (polys && polys.length) cad.push({ name, label, polys, colour }); };
   let strip = 0;
   // the outline of the letters as a field (mm), and what is traced from it
   let F = null;
@@ -9791,6 +9822,9 @@ async function buildSign(){
     const mounts = signMounts(boardPolys, S, mg + outer, back);
     parts.push({ name:"Board", slot, solid:C.mergeSolids([fitEx(withHoles(boardPolys, [...endHoles, ...mounts.holes]), 0, back), mounts.solid]) });
     parts.push({ name:"Walls", slot:clamp(S.wallSlot, 0, state.slots.length-1), solid:fitEx(bandPolys, back - 0.01, back + depth) });
+    addCad("BOARD", "Neon backing board", boardPolys, "#ffd9a6");
+    addCad("WALLS", "Neon groove walls", bandPolys, "#ffb3c7");
+    info.faceArea = areaOf(boardPolys) / 1e6;
     say(`About ${(strip/10).toFixed(0)} cm of ${sw} mm LED neon strip, in ${ends.length ? ends.length + " holes' worth of runs" : "one run"}: it goes through the holes to the back between letters.`);
     say("Neon style uses a single-line font: capitals, digits and - + / . only.");
   } else {
@@ -9847,14 +9881,18 @@ async function buildSign(){
       boardPolys = [];
       for (let i=0;i<lines;i++){ const yc = (H/2 - (top + i*lh - Hl*PX*0.5))*mm; boardPolys.push({ outer:fitRound(b[1] - b[0] - 2, rh, rh/2).map(([u, v]) => [u + (b[0] + b[1])/2, v + yc]), holes:[] }); }
     }
-    // channel letters hang from inside each letter (the head goes into the hollow); solid ones from their corners or backs
-    const mounts = signMounts(boardPolys || letterPolys, S, boardPolys ? clamp(S.margin, 2, 60) : 0, back, S.style === "channel" || !boardPolys ? spots : null);
+    // channel letters hang from inside each letter (the head goes into the hollow); halo letters from screw holes
+    // through the face; solid ones from their corners or backs; a face or a frame is held by the wall it fits
+    const mounts = S.style === "channel" || S.style === "solid"
+      ? signMounts(boardPolys || letterPolys, S, boardPolys ? clamp(S.margin, 2, 60) : 0, back, S.style === "channel" || !boardPolys ? spots : null)
+      : S.style === "halo" ? signMounts(letterPolys, S, 0, clamp(S.diffuser, 0.8, 6), spots)
+      : { holes:[], solid:null };
     if (S.style === "channel"){
       const ledge = 1.6, dt = clamp(S.diffuser, 0.6, 3);
       const wallPolys = trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm - s)));
       // the ledge the face rests on, stepped in four so it slopes at 45° and prints without supports
       // (a step traced too coarsely to keep its inside comes out as the whole letter: that one is left out)
-      const areaOf = L => L.reduce((a, q) => a + Math.abs(C.area2(q.outer)) - q.holes.reduce((b, h) => b + Math.abs(C.area2(h)), 0), 0), letterArea = areaOf(letterPolys);
+      const letterArea = areaOf(letterPolys);
       const ledgeSteps = [1, 2, 3, 4].map(k => trace(field(s => Math.min(s - wall, wall + ledge*k/4 - s)))).map(L => areaOf(L) > letterArea*0.4 ? [] : L);
       const backPolys = withHoles(boardPolys || letterPolys, [...wireHoles, ...mounts.holes]);
       const list = [fitEx(backPolys, 0, back), fitEx(wallPolys, back - 0.01, back + depth)];
@@ -9872,10 +9910,54 @@ async function buildSign(){
       }
       // the strip runs round the inside of each letter's wall
       const inner = trace(field(s => s - wall - 3));
-      strip = inner.reduce((a, p) => a + [p.outer, ...p.holes].reduce((b, L) => b + L.reduce((c, q, i) => c + Math.hypot(q[0] - L[(i + 1) % L.length][0], q[1] - L[(i + 1) % L.length][1]), 0), 0), 0);
+      strip = loopLength(inner);
+      info.letterArea = areaOf(letterPolys) / 1e6;
+      info.faceArea = areaOf(facePolys) / 1e6;
+      info.wallLength = loopLength(wallPolys) / 1000;
+      addCad("FACE", "Drop-in diffuser faces", facePolys, "#cfe3ff");
+      addCad("WALLS", "Returns / channel walls", wallPolys, "#ffb3c7");
+      addCad("BACK", "Back plate", backPolys, "#ffd9a6");
+      addCad("LEDGE", "Face ledge (widest step)", [...ledgeSteps].reverse().find(L => L && L.length) || [], "#b7e4c7");
       say(`About ${(strip/10).toFixed(0)} cm of LED strip, stuck round the inside of the walls. Each piece has a ${wireR*2} mm hole in its back for the wires.`);
       if (mounts.holes.length) say(S.mount === "keyhole" ? "Each letter has a keyhole in its back: the screw's head goes through into the hollow letter and slides up." : "Each letter has a screw hole in its back, reached through the open top before the face goes in.");
       say(`The faces print flat in ${state.slots[diffuserSlot].name}, ${dt} mm thick, and drop onto a ledge just inside the top, ${g.toFixed(2)} mm smaller all round (the fit gap). White or natural PETG lights up evenly.`);
+    } else if (S.style === "halo"){
+      // back-lit letters: a closed face, returns and an open back, so the light spills onto the wall
+      const ft = clamp(S.diffuser, 0.8, 6);
+      const wallPolys = trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm - s)));
+      const facePolys = withHoles(letterPolys, mounts.holes);
+      const list = [fitEx(facePolys, 0, ft), fitEx(wallPolys, ft - 0.01, ft + depth)];
+      if (mounts.solid) list.push(mounts.solid);
+      parts.push({ name:"Halo letters", slot, solid:C.mergeSolids(list) });
+      const inner = trace(field(s => s - wall - 1));
+      strip = loopLength(inner);
+      info.letterArea = areaOf(letterPolys) / 1e6;
+      info.wallLength = loopLength(wallPolys) / 1000;
+      addCad("FACE", "Halo face (with screw holes)", facePolys, "#cfe3ff");
+      addCad("WALLS", "Halo returns", wallPolys, "#ffb3c7");
+      say(`Halo letters: a ${ft} mm face with ${depth} mm returns and an open back. Print them face down, then mount them on standoffs or a raceway so the light spills onto the wall.`);
+      if (strip) say(`About ${(strip/10).toFixed(0)} cm of LED strip, stuck round the inside of the returns, facing the wall.`);
+      if (mounts.holes.length) say("Screw holes go through the face: hide the screws behind the letters or use a standoff kit.");
+    } else if (S.style === "face"){
+      // flat face panels: the panel a laser or CNC cuts from acrylic, or a thin printed face
+      const ft = clamp(S.diffuser, 0.8, 10);
+      parts.push({ name:"Face panels", slot:diffuserSlot, solid:fitEx(letterPolys, 0, ft) });
+      info.letterArea = areaOf(letterPolys) / 1e6;
+      addCad("FACE", "Flat acrylic face", letterPolys, "#cfe3ff");
+      say(`Flat ${ft} mm face panels in ${state.slots[diffuserSlot].name}: print them, or cut them from acrylic with the SVG/DXF.`);
+      say("Add a printed frame with the Ledge frame style, or fit the faces into a metal or acrylic channel.");
+    } else if (S.style === "frame"){
+      // frame only: walls and an inner ledge, open at both sides; a face or back drops onto the ledge
+      const ledge = clamp(S.ledge, 1, 20), lt = clamp(S.ledgeT, 0.8, 6), wallTop = Math.max(depth, lt + 0.4);
+      const wallPolys = trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm - s)));
+      const basePolys = trace(field(s => Math.min(s - 0.5*mm, wall + ledge + 0.5*mm - s)));
+      parts.push({ name:"Ledge frames", slot, solid:C.mergeSolids([fitEx(basePolys, 0, lt), fitEx(wallPolys, lt - 0.01, wallTop)]) });
+      info.frameArea = areaOf(basePolys) / 1e6;
+      info.wallLength = loopLength(wallPolys) / 1000;
+      addCad("FRAME", "Ledge frame (outer edge and opening)", basePolys, "#ffb3c7");
+      addCad("WALL", "Frame wall above the ledge", wallPolys, "#ffd9a6");
+      say(`Frame only: ${wallTop} mm walls with a ${ledge} mm ledge, ${lt} mm thick, inside. A face or back panel drops onto the ledge.`);
+      say("Print it face down; neither the ledge nor the walls need supports. The SVG/DXF has the outer edge and the opening.");
     } else {
       const list = [];
       if (boardPolys) list.push(fitEx(withHoles(boardPolys, mounts.holes), 0, back));
@@ -9889,6 +9971,9 @@ async function buildSign(){
       } else list.push(fitEx(withHoles(letterPolys, holesIn), z0, z1));
       if (mounts.solid) list.push(mounts.solid);
       parts.push({ name: boardPolys ? "Sign" : "Letters", slot, solid:C.mergeSolids(list) });
+      info.letterArea = areaOf(letterPolys) / 1e6;
+      addCad("LETTERS", "Solid letters", letterPolys, "#ffb3c7");
+      if (boardPolys) addCad("BACK", "Sign backing", boardPolys, "#ffd9a6");
       if (!boardPolys && S.mount === "pins") say("Each piece has a blind hole in its back for a 4 mm pin or screw: drill a matching hole in the wall and press it on.");
       if (!boardPolys && S.mount === "keyhole") say("Each piece has a keyhole in its back: drive a screw into the wall, leave its head 5 mm out, and hang the letter on it.");
       if (!boardPolys && S.mount === "keyhole" && depth < 12) say("Keyholes need letters 12 mm thick or more: make them thicker, or use holes for pins (8 mm or more).");
@@ -9914,6 +9999,8 @@ async function buildSign(){
 // which mounts suit a sign: channel letters hang from inside a letter, solid letters on their own from a pocket in their
 // back, anything else from screw holes
 const signMountOptions = S => S.style === "channel" ? [["keyhole","Keyholes"],["screw","Screw holes"],["none","None"]]
+  : S.style === "halo" ? [["screw","Screw holes"],["none","None"]]
+  : S.style === "face" || S.style === "frame" ? [["none","None"]]
   : S.style === "solid" && S.backing === "none" ? [["keyhole","Keyholes"],["pins","Holes for pins"],["none","None"]] : [["screw","Screw holes"],["none","None"]];
 // outlines with extra holes, each hole given to the outline it lies in (a hole outside an outline would tear it)
 function withHoles(polys, holes){
@@ -9959,38 +10046,111 @@ function signMounts(polys, S0, inset, back, spots){
   out.holes = pts.map(shape);
   return out;
 }
+const SIGN_STYLES = [
+  ["solid", "Solid", "Flat cut letters"],
+  ["channel", "Front-lit", "Channel + drop-in face"],
+  ["halo", "Halo", "Back-lit, open back"],
+  ["face", "Face", "Acrylic panel / laser"],
+  ["frame", "Ledge frame", "Frame only, no face"],
+  ["neon", "Neon", "Groove for LED neon"]
+];
+const SIGN_STYLE_HELP = {
+  solid: "Solid letters for a wall, a fence or a house number. Stretch them, paint them or print them in one colour.",
+  channel: "Hollow channel letters with a back plate and a ledge. The diffuser faces print flat in white and drop in; the LED strip runs round the inside.",
+  halo: "A closed face with returns and an open back. Mount it on standoffs or a raceway so the light spills onto the wall behind.",
+  face: "Flat face panels only: print them thin, or cut them from acrylic with the SVG/DXF. Pair them with the Ledge frame style.",
+  frame: "The frame only: walls with an inner ledge, open at both sides. A face or back panel drops onto the ledge. The LetterLabs frame product.",
+  neon: "Two walls with a groove between them for silicone LED neon strip, on a board that follows the text."
+};
+function signStyleIcon(kind){
+  const A = "#e5484d", B = "#ffb3c7", C = "#8ecae6", D = "#ffd9a6";
+  const s = inner => `<svg viewBox="0 0 64 36" aria-hidden="true">${inner}</svg>`;
+  if (kind === "solid") return s(`<rect x="8" y="7" width="48" height="22" rx="2" fill="${B}"/>`);
+  if (kind === "channel") return s(`<rect x="6" y="25" width="52" height="5" fill="${A}"/><rect x="6" y="12" width="5" height="13" fill="${B}"/><rect x="53" y="12" width="5" height="13" fill="${B}"/><rect x="11" y="7" width="42" height="4" fill="${C}"/>`);
+  if (kind === "halo") return s(`<rect x="6" y="6" width="52" height="5" fill="${C}"/><rect x="6" y="11" width="5" height="17" fill="${B}"/><rect x="53" y="11" width="5" height="17" fill="${B}"/><path d="M22 31l-4 4M32 31v5M42 31l4 4" stroke="${A}" stroke-width="2" stroke-linecap="round"/>`);
+  if (kind === "face") return s(`<rect x="8" y="14" width="48" height="7" rx="1" fill="${C}"/>`);
+  if (kind === "frame") return s(`<rect x="7" y="8" width="8" height="22" fill="${B}"/><rect x="15" y="24" width="11" height="6" fill="${D}"/><rect x="49" y="8" width="8" height="22" fill="${B}"/><rect x="38" y="24" width="11" height="6" fill="${D}"/>`);
+  return s(`<rect x="6" y="10" width="8" height="20" fill="${B}"/><rect x="50" y="10" width="8" height="20" fill="${B}"/><circle cx="32" cy="20" r="6" fill="${A}"/>`);
+}
 function signFields(p){
   const S = state.base.sign;
-  segField(p, [["solid","Solid letters"],["channel","Lit letters"],["neon","Neon style"]], ()=>S.style, v=>{ S.style = v; renderTab(); baseChanged(); }, "two");
+  const styleBox = document.createElement("div"); styleBox.className = "field full";
+  styleBox.innerHTML = `<label>Letter style</label><div class="stylegallery"></div><p class="hint stylehelp" style="margin:4px 0 0"></p>`;
+  const gallery = styleBox.querySelector(".stylegallery"), help = styleBox.querySelector(".stylehelp");
+  SIGN_STYLES.forEach(([k, label, sub]) => {
+    const b = document.createElement("button"); b.className = "stylecard"; b.dataset.k = k;
+    b.setAttribute("aria-pressed", String(S.style === k));
+    b.innerHTML = `${signStyleIcon(k)}<b>${label}</b><span>${sub}</span>`;
+    b.onclick = () => {
+      S.style = k;
+      S.backing = k === "channel" || k === "solid" ? (S.backing === "board" || S.backing === "outline" || S.backing === "rail" ? S.backing : "none") : k === "neon" ? (S.backing === "outline" ? "outline" : "board") : "none";
+      const mo = signMountOptions(S); if (!mo.some(([x]) => x === S.mount)) S.mount = mo[0][0];
+      renderTab(); baseChanged(); pushHistory();
+    };
+    gallery.appendChild(b);
+  });
+  help.textContent = SIGN_STYLE_HELP[S.style] || "";
+  p.appendChild(styleBox);
   const w = document.createElement("div"); w.className = "field full";
   w.innerHTML = `<label for="signText">Text (up to 4 lines)</label><textarea class="ta" id="signText" rows="2" placeholder="42">${esc(S.text)}</textarea>`;
   p.appendChild(w);
   let t0 = 0; w.querySelector("textarea").oninput = e => { S.text = e.target.value.slice(0, 200); clearTimeout(t0); t0 = setTimeout(()=>{ baseChanged(); pushHistory(); }, 400); };
   if (S.style !== "neon") fontField(p, ()=>S.font, v=>{ S.font = v; renderTab(); baseChanged(); }, String(S.text || "").split("\n")[0] || "42");
   numField(p,{ label:"Letter height (mm)", min:15,max:400,step:1, get:()=>S.letterH, set:v=>S.letterH=v, onChange:baseChanged });
-  numField(p,{ label: S.style === "solid" ? "Thickness (mm)" : "Wall height (mm)", min:2,max:80,step:0.5, get:()=>S.depth, set:v=>S.depth=v, onChange:baseChanged });
-  if (S.style !== "solid") numField(p,{ label:"Wall thickness (mm)", min:0.8,max:6,step:0.1, get:()=>S.wall, set:v=>S.wall=v, onChange:baseChanged });
+  if (S.style !== "face") numField(p,{ label: S.style === "solid" ? "Thickness (mm)" : "Wall height (mm)", min:2,max:80,step:0.5, get:()=>S.depth, set:v=>S.depth=v, onChange:baseChanged });
+  if (S.style === "channel" || S.style === "halo" || S.style === "frame" || S.style === "neon")
+    numField(p,{ label:"Wall thickness (mm)", min:0.8,max:6,step:0.1, get:()=>S.wall, set:v=>S.wall=v, onChange:baseChanged });
   if (S.style === "neon"){
     numField(p,{ label:"LED neon strip width (mm)", min:3,max:20,step:0.5, get:()=>S.strip, set:v=>S.strip=v, onChange:baseChanged, sub:()=>"Silicone LED neon is usually 6 or 8 mm wide." });
     slotField(p, "Wall filament", ()=>String(S.wallSlot), v=>{ S.wallSlot = +v; baseChanged(); });
   }
-  if (S.style === "channel"){
-    numField(p,{ label:"Face thickness (mm)", min:0.6,max:3,step:0.1, get:()=>S.diffuser, set:v=>S.diffuser=v, onChange:baseChanged, sub:()=>"Thinner lets more light through; 1 mm in white is a good start." });
+  if (S.style === "channel" || S.style === "halo" || S.style === "face"){
+    numField(p,{ label:"Face thickness (mm)", min:0.6,max: S.style === "face" ? 10 : 3, step:0.1, get:()=>S.diffuser, set:v=>S.diffuser=v, onChange:baseChanged, sub:()=>S.style === "face" ? "A thin printed face, or the acrylic you will cut." : "Thinner lets more light through; 1 mm in white is a good start." });
     slotField(p, "Face filament", ()=>String(S.diffuserSlot), v=>{ S.diffuserSlot = +v; baseChanged(); });
   }
+  if (S.style === "frame"){
+    numField(p,{ label:"Ledge width (mm)", min:1,max:20,step:0.5, get:()=>S.ledge, set:v=>S.ledge=v, onChange:baseChanged, sub:()=>"How far the face or back panel rests on the frame." });
+    numField(p,{ label:"Ledge thickness (mm)", min:0.8,max:6,step:0.1, get:()=>S.ledgeT, set:v=>S.ledgeT=v, onChange:baseChanged });
+    slotField(p, "Frame filament", ()=>String(S.wallSlot), v=>{ S.wallSlot = +v; baseChanged(); });
+  }
   group(p, "Back and mounting", g2 => {
-    const opts = S.style === "neon" ? [["board","Board"],["outline","Board round the text"]] : [["none","Separate letters"],["rail","Joined by a rail"],["board","On a board"],["outline","Board round the text"]];
-    selField(g2, "Backing", opts, ()=>S.backing, v=>{ S.backing = v; renderTab(); baseChanged(); });
+    const opts = S.style === "neon" ? [["board","Board"],["outline","Board round the text"]]
+      : S.style === "channel" || S.style === "solid" ? [["none","Separate letters"],["rail","Joined by a rail"],["board","On a board"],["outline","Board round the text"]]
+      : [["none","Separate letters"]];
+    if (opts.length > 1) selField(g2, "Backing", opts, ()=>S.backing, v=>{ S.backing = v; renderTab(); baseChanged(); });
+    else S.backing = "none";
     if (S.backing !== "none" && S.backing !== "rail") numField(g2,{ label:"Board margin (mm)", min:2,max:60,step:1, get:()=>S.margin, set:v=>S.margin=v, onChange:baseChanged });
-    numField(g2,{ label:"Back thickness (mm)", min:0.8,max:10,step:0.1, get:()=>S.back, set:v=>S.back=v, onChange:baseChanged });
+    if (S.style === "channel" || S.style === "solid") numField(g2,{ label:"Back thickness (mm)", min:0.8,max:10,step:0.1, get:()=>S.back, set:v=>S.back=v, onChange:baseChanged });
     const mopts = signMountOptions(S);
     if (!mopts.some(([k]) => k === S.mount)) S.mount = mopts[0][0];
-    selField(g2, "Mounts", mopts, ()=>S.mount, v=>{ S.mount = v; renderTab(); baseChanged(); });
-    if (S.style !== "solid") checkField(g2, S.style === "neon" ? "Holes for the strip to pass to the back" : "A hole in each letter for the wires", ()=>S.holes, v=>{ S.holes = v; baseChanged(); });
+    if (mopts.length > 1) selField(g2, "Mounts", mopts, ()=>S.mount, v=>{ S.mount = v; renderTab(); baseChanged(); });
+    if (S.style === "channel" || S.style === "neon") checkField(g2, S.style === "neon" ? "Holes for the strip to pass to the back" : "A hole in each letter for the wires", ()=>S.holes, v=>{ S.holes = v; baseChanged(); });
     if (S.backing !== "none") checkField(g2, "A stand for a desk or a shelf", ()=>S.stand === true, v=>{ S.stand = v; baseChanged(); });
   }, true);
   const inf = document.createElement("div"); inf.className = "field full";
-  const fill = () => { inf.innerHTML = signInfo && signInfo.lines.length ? `<div class="card">${signInfo.lines.map(t => `<p class="hint" style="margin:4px 0">${esc(t)}</p>`).join("")}</div>` : ""; };
+  const fill = () => {
+    const info = signInfo, rows = [];
+    if (info){
+      if (info.pieces) rows.push(["Letter pieces", String(info.pieces)]);
+      if (info.letterArea) rows.push(["Letter area", info.letterArea.toFixed(3) + " m²"]);
+      if (info.faceArea) rows.push(["Face / panel area", info.faceArea.toFixed(3) + " m²"]);
+      if (info.frameArea) rows.push(["Frame material", info.frameArea.toFixed(3) + " m²"]);
+      if (info.wallLength) rows.push(["Wall / return length", info.wallLength.toFixed(2) + " m"]);
+      if (info.strip) rows.push(["LED strip", (info.strip/1000).toFixed(2) + " m"]);
+    }
+    const table = rows.length ? `<table class="stats">${rows.map(([a,b]) => `<tr><td>${esc(a)}</td><td class="n">${esc(b)}</td></tr>`).join("")}</table>` : "";
+    const lines = info && info.lines.length ? `<div class="card">${info.lines.map(t => `<p class="hint" style="margin:4px 0">${esc(t)}</p>`).join("")}</div>` : "";
+    const cadTitle = String(state.base.sign.text || "sign");
+    const preview = info && info.cad && info.cad.length ? `<div class="cadprev"><img loading="lazy" decoding="async" alt="Preview of the cut file, drawn from the model's contours" src="${signPreviewURL(info.cad, cadTitle)}"></div>` : "";
+    inf.innerHTML = table + preview + lines + (info && info.cad && info.cad.length ? `<p class="hint" style="margin:8px 0 4px">Cut files, true size in millimetres. The parts are laid side by side with a 12 mm gap; the DXF keeps each one on its own layer.</p><div class="row cadrow"></div>` : "");
+    const row = inf.querySelector(".cadrow");
+    if (row){
+      [["SVG (laser / Inkscape)", "svg"], ["DXF (CAD / CNC)", "dxf"], ["Both (.zip)", "zip"]].forEach(([label, kind]) => {
+        const b = document.createElement("button"); b.className = "btn small"; b.textContent = label;
+        b.onclick = () => exportSignCAD(kind); row.appendChild(b);
+      });
+    }
+  };
   inf._refreshSub = fill; fill(); p.appendChild(inf);
 }
 
@@ -19347,6 +19507,7 @@ const LIMITS_AT = { "sym.size":[0.4,3], "pic.size":[0.4,3], "outline.width":[0.2
   "clip.cable":[1,40], "clip.count":[1,8], "clip.width":[4,40], "clip.screw":[1.5,8], "spacer.od":[3,120], "spacer.id":[0,110], "spacer.h":[0.4,100], "fit.gap":[0,1],
   "fuse.dia":[2,12], "fuse.len":[10,60], "fuse.wire":[1,6], "fuse.coil":[0.4,3], "fuse.od":[10,60],
   "sign.letterH":[15,400], "sign.depth":[2,80], "sign.wall":[0.8,6], "sign.back":[0.8,10], "sign.diffuser":[0.6,3], "sign.strip":[3,20], "sign.margin":[2,60],
+  "sign.ledge":[1,20], "sign.ledgeT":[0.8,6],
   "relief.width":[20,300], "relief.base":[0.6,20], "relief.height":[0.3,40], "relief.flatten":[0,0.9], "relief.contrast":[0.3,3], "relief.smooth":[0,6], "relief.cell":[0.15,1.5],
   "tracer.edgeSize":[0.2,5], "tracer.edgeBottom":[0,1], "relief.border":[0,20], "relief.rim":[0,1.5], "relief.holeDia":[2,12], "relief.boost":[0,2],
   // Session 78, found by fuzzing project files: these were held only at ±100 000 (a circuit board's border of 100 000 mm
@@ -19778,7 +19939,7 @@ function sanitizeProject(data){
     } else if ("relief" in st.base) delete st.base.relief;
     if (st.base.sign && typeof st.base.sign === "object" && !Array.isArray(st.base.sign)){
       const sg = st.base.sign = Object.assign(DEFAULTS().base.sign, st.base.sign);
-      sg.style = pick(sg.style, ["solid","channel","neon"], "channel"); sg.backing = pick(sg.backing, ["none","rail","board","outline"], "none");
+      sg.style = pick(sg.style, ["solid","channel","halo","face","frame","neon"], "channel"); sg.backing = pick(sg.backing, ["none","rail","board","outline"], "none");
       sg.mount = pick(sg.mount, ["keyhole","screw","pins","none"], "keyhole"); sg.holes = sg.holes === true; sg.stand = sg.stand === true; sg.text = cleanStr(sg.text, 200, "");
       for (const f of ["font","diffuserSlot","wallSlot"]) sg[f] = Math.max(0, Math.min(f === "font" ? FONTS.length-1 : 7, Math.round(+sg[f] || 0)));
       for (const [f, dv] of Object.entries(D0.sign)) if (typeof dv === "number" && !isFinite(+sg[f])) sg[f] = dv; else if (typeof dv === "number") sg[f] = +sg[f];
@@ -19946,6 +20107,97 @@ async function exportOutlineCAD(){
   const blob = await zip.generateAsync({ type:"blob", compression:"DEFLATE" });
   await offerDownload(modelName().replace(/\s+/g,"-").toLowerCase()+"-outline.zip", blob);
 }
+// signs (LetterLabs): the cut files, true size in millimetres. Each part keeps its own named layer, and the
+// parts are laid side by side with a 12 mm gap, so a laser or a CNC can be given one part at a time.
+function signCadPlaced(groups, gap){
+  const M = 10, TOP = 18;
+  let x = M, hMax = 0;
+  const items = [];
+  for (const g of groups){
+    let mnx = Infinity, mny = Infinity, mxx = -Infinity, mxy = -Infinity;
+    g.polys.forEach(p => [p.outer, ...p.holes].forEach(L => L.forEach(([a, b]) => {
+      mnx = Math.min(mnx, a); mxx = Math.max(mxx, a); mny = Math.min(mny, b); mxy = Math.max(mxy, b);
+    })));
+    if (!isFinite(mnx)) continue;
+    const w = mxx - mnx, h = mxy - mny;
+    items.push(Object.assign({}, g, { x, y:-mny, w, h, mnx }));
+    x += w + gap; hMax = Math.max(hMax, h);
+  }
+  return { items, W: items.length ? x - gap + M : M*2, H: hMax + M + TOP };
+}
+function svgDataURL(text){
+  const bytes = new TextEncoder().encode(text); let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return "data:image/svg+xml;base64," + btoa(bin);
+}
+// the preview belongs to one build's cad list: keep its data URI until that list is replaced (a WeakMap lets
+// the old one go), so opening the panel again or redrawing the tab does not rebuild a megabyte of path text
+const signPreviewCache = new WeakMap();
+function signPreviewURL(cad, title){
+  const hit = signPreviewCache.get(cad);
+  if (hit && hit.title === title) return hit.url;
+  const url = svgDataURL(signCadSVG(cad, title));
+  signPreviewCache.set(cad, { title, url });
+  return url;
+}
+function signCadSVG(groups, title){
+  const L = signCadPlaced(groups, 12);
+  if (!L.items.length) return "";
+  const nf = v => String(Math.round(v*1000)/1000);
+  const d = (it, pts) => "M" + pts.map(([x, y]) => nf(it.x + (x - it.mnx)) + " " + nf(L.H - 10 - (y + it.y))).join("L") + "Z";
+  const body = L.items.map(it => {
+    const path = it.polys.map(p => [p.outer, ...p.holes].map(pts => d(it, pts)).join(" ")).join(" ");
+    return `<g id="${esc(it.name)}" data-layer="${esc(it.name)}" fill="none" stroke="${it.colour || "#000"}" stroke-width="0.15" fill-rule="evenodd">\n   <path d="${path}"/>\n  </g>`;
+  }).join("\n  ");
+  const labels = L.items.map(it => `<text x="${nf(it.x)}" y="${nf(L.H - 10 - it.h - 5)}" fill="${it.colour || "#000"}" font-family="sans-serif" font-size="4">${esc(it.label + " (" + it.name + ")")}</text>`).join("\n   ");
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + nf(L.W) + 'mm" height="' + nf(L.H) +
+    'mm" viewBox="0 0 ' + nf(L.W) + " " + nf(L.H) + '">\n <title>' + esc(title || "sign") + "</title>\n <desc>Maker Forge sign cut files, true size in millimetres, one named layer per part; switch LABELS off before cutting.</desc>\n  " +
+    body + '\n  <g id="LABELS" data-layer="LABELS" stroke="none">\n   ' + labels + "\n  </g>\n</svg>\n";
+}
+function signCadDXF(groups){
+  const L = signCadPlaced(groups, 12);
+  const nf = v => String(Math.round(v*1000)/1000), ACI = { FACE:4, WALLS:6, BACK:2, LEDGE:3, LETTERS:1, BOARD:2, FRAME:6, WALL:2, LABELS:8 };
+  const names = [...new Set(L.items.map(i => i.name))].concat("LABELS");
+  const out = ["0","SECTION","2","HEADER","9","$INSUNITS","70","4","0","ENDSEC",
+    "0","SECTION","2","TABLES",
+    "0","TABLE","2","LTYPE","70","1",
+    "0","LTYPE","2","CONTINUOUS","70","64","3","Solid line","72","65","73","0","40","0.0",
+    "0","ENDTAB",
+    "0","TABLE","2","LAYER","70",String(names.length),
+    ...names.flatMap(n => ["0","LAYER","2",n,"70","0","62",String(ACI[n] || 7),"6","CONTINUOUS"]),
+    "0","ENDTAB","0","ENDSEC","0","SECTION","2","ENTITIES"];
+  const loop = (n, it, pts) => {
+    out.push("0","POLYLINE","8",n,"66","1","70","1");
+    pts.forEach(([x, y]) => out.push("0","VERTEX","8",n,"10",nf(it.x + (x - it.mnx)),"20",nf(y + it.y),"30","0"));
+    out.push("0","SEQEND","8",n);
+  };
+  L.items.forEach(it => {
+    it.polys.forEach(p => { loop(it.name, it, p.outer); p.holes.forEach(h => loop(it.name, it, h)); });
+    out.push("0","TEXT","8","LABELS","10",nf(it.x),"20","-6","30","0","40","4","1",String(it.label).replace(/[\r\n]+/g, " "));
+  });
+  out.push("0","ENDSEC","0","EOF");
+  return out.join("\r\n") + "\r\n";
+}
+async function exportSignCAD(kind){
+  const groups = signInfo && signInfo.cad;
+  if (!groups || !groups.length){ notify("Build a sign first: its cut files come from the letters."); return; }
+  const title = String(state.base.sign.text || "").replace(/\s+/g, " ").trim() || "sign";
+  const name = "letters-" + (title.toLowerCase().replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "") || "sign");
+  if (kind === "svg"){ await offerDownload(name + ".svg", signCadSVG(groups, title), "image/svg+xml"); return; }
+  if (kind === "dxf"){ await offerDownload(name + ".dxf", signCadDXF(groups), "application/dxf"); return; }
+  const zip = new JSZip();
+  zip.file(name + ".svg", signCadSVG(groups, title));
+  zip.file(name + ".dxf", signCadDXF(groups));
+  for (const g of groups){ zip.file(`parts/${g.name}.svg`, signCadSVG([g], g.label)); zip.file(`parts/${g.name}.dxf`, signCadDXF([g])); }
+  zip.file("README.txt", [
+    `Maker Forge: cut files for ${title}`,
+    "True size in millimetres. Each part is on its own named layer, laid side by side with a 12 mm gap.",
+    "", ...groups.map(g => `${g.name}: ${g.label}`), "",
+    "SVG: Inkscape, LightBurn, laser cutters. DXF: Fusion, FreeCAD, LibreCAD, Onshape.",
+    "The LABELS layer holds the part names only: switch it off before cutting."
+  ].join("\r\n"));
+  await offerDownload(name + "-cad.zip", await zip.generateAsync({ type:"blob", compression:"DEFLATE" }), "application/zip");
+}
 // one filament at a time: where to pause and swap the spool, and how to add the pauses in each slicer (Session 30)
 // the pause for a business card's NFC tag (Session 33)
 function cardNfcText(title){
@@ -20035,6 +20287,12 @@ async function buildZip(parts, title, unjoined){
   if (state.base.type === "tracer" && tracerInfo && tracerInfo.polys.length){
     zip.file("cad/outline.svg", C.outlineSVG(tracerInfo.polys, title));
     zip.file("cad/outline.dxf", C.outlineDXF(tracerInfo.polys));
+  }
+  // signs (LetterLabs): the same cut outlines the panel shows, true size and on named layers
+  if (state.base.type === "sign" && signInfo && signInfo.cad && signInfo.cad.length){
+    zip.file("cad/letters.svg", signCadSVG(signInfo.cad, title));
+    zip.file("cad/letters.dxf", signCadDXF(signInfo.cad));
+    for (const g of signInfo.cad){ zip.file(`cad/letters/${g.name}.svg`, signCadSVG([g], g.label)); zip.file(`cad/letters/${g.name}.dxf`, signCadDXF([g])); }
   }
   const swapText = colourChangesText(title);
   if (swapText) zip.file("colour-changes.txt", swapText);
@@ -20421,7 +20679,7 @@ window.MakerForge = {
   phone: { spec: phoneSpec, get info(){ return phoneInfo; }, list: PHONES },
   // business cards (Session 33): what was built, and what each QR code says
   // parts that fit (Session 37): what the last mechanism or fix-it part said, and the name plate's last build
-  get fit(){ return fitInfo; }, get plate(){ return plateInfo; }, get frame(){ return frameInfo; }, get sign(){ return signInfo; }, get relief(){ return reliefInfo; }, doctor: { check: doctorCheck, run: doctorRun, back: doctorBack, get last(){ return doctorLast; } }, depth: { hooks: depthHooks, of: depthOf, field: depthField, state: depthState },
+  get fit(){ return fitInfo; }, get plate(){ return plateInfo; }, get frame(){ return frameInfo; }, get sign(){ return signInfo; }, signCAD: { svg: signCadSVG, dxf: signCadDXF, export: exportSignCAD }, get relief(){ return reliefInfo; }, doctor: { check: doctorCheck, run: doctorRun, back: doctorBack, get last(){ return doctorLast; } }, depth: { hooks: depthHooks, of: depthOf, field: depthField, state: depthState },
   card: { get info(){ return cardInfo; }, contact: cardContact, qrText: cardQRText, lineKind: cardLineKind, clean: cleanCard, sizes: CARD_SIZES, tags: CARD_TAGS, nfcText: cardNfcText },
   get overlay(){ return overlay.children.length; },
   rebuild: rebuildAll,

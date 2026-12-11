@@ -40,6 +40,18 @@ WOFF2 file per font, weight and alphabet, unchanged. Each file also carries its 
 | Cinzel | 700 | OFL-1.1 | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) |
 | Orbitron | 800 | OFL-1.1 | Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron) |
 | Press Start 2P | 400 | OFL-1.1 | Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P" |
+| Monoton | 400 | OFL-1.1 | Copyright (c) 2011, Vernon Adams (vern@newtypography.co.uk) with Reserved Font Name 'Monoton'. All rights reserved. |
+| Bungee Shade | 400 | OFL-1.1 | Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee) |
+| Bungee Inline | 400 | OFL-1.1 | Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee) |
+| Audiowide | 400 | OFL-1.1 | Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Name "Audiowide" |
+| Russo One | 400 | OFL-1.1 | Copyright (c) 2011-2012, Jovanny Lemonad (lemonad@jovanny.ru), with Reserved Font Name "Russo" |
+| Black Ops One | 400 | OFL-1.1 | Copyright 2022 The PinyonScript Project Authors (https://github.com/SorkinType/Black-Ops) |
+| Staatliches | 400 | OFL-1.1 | Copyright 2018 The Staatliches Project Authors (https://github.com/googlefonts/staatliches) |
+| Squada One | 400 | OFL-1.1 | Copyright (c) 2011, Admix Designs (http://www.admixdesigns.com joe@admixdesigns.com) with Reserved Font Name Squada. |
+| Rubik Mono One | 400 | OFL-1.1 | Copyright 2015 The Rubik Project Authors (mail@hubertfischer.com) |
+| Zen Dots | 400 | OFL-1.1 | Copyright 2021 The Dots Project Authors (https://github.com/googlefonts/zen-dots) |
+| Michroma | 400 | OFL-1.1 | Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font) |
+| Archivo Black | 400 | OFL-1.1 | Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack) |
 | Atkinson Hyperlegible | 400, 700 | OFL-1.1 | Copyright 2020 Braille Institute of America, Inc. AtkinsonHyperlegible-Italic.ttf: Copyright 2020 Braille Institute of America, Inc. AtkinsonHyperlegible-Bold.ttf: Copyright 2020 Braille Institute of America, Inc. AtkinsonHyperlegible-BoldItalic.ttf: Copyright 2020 Braille Institute of America, Inc. |
 
 ## Apache License 2.0

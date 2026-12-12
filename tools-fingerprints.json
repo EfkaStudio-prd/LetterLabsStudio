@@ -526,8 +526,8 @@
  "object sign": [
   {
    "name": "Letters",
-   "tris": 984,
-   "vol": 77623.6,
+   "tris": 1608,
+   "vol": 81689.2,
    "size": [
     233.35,
     27,
@@ -2108,8 +2108,8 @@
  "preset Light-up letters": [
   {
    "name": "Letters",
-   "tris": 984,
-   "vol": 77623.6,
+   "tris": 1608,
+   "vol": 81689.2,
    "size": [
     233.35,
     27,

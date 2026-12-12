@@ -40,11 +40,20 @@ function insideMesh(s, p) {
 
   console.log("every style and backing");
   const bad = [];
-  for (const style of ["solid", "channel", "neon"]) for (const backing of style === "neon" ? ["board", "outline"] : ["none", "rail", "board", "outline"]) {
-    const p = await build({ style, backing, text: style === "neon" ? "HI" : "AB", letterH: 60, depth: style === "solid" ? 12 : 20, mount: style === "channel" ? "keyhole" : style === "solid" && backing === "none" ? "keyhole" : "screw", holes: true });
+  const signCases = [
+    ["solid", ["none", "rail", "board", "outline"]],
+    ["channel", ["none", "rail", "board", "outline"]],
+    ["neon", ["board", "outline"]],
+    ["sidelit", ["none"]],
+    ["trimless", ["none"]],
+    ["double", ["none"]]
+  ];
+  for (const [style, backings] of signCases) for (const backing of backings) {
+    const p = await build({ style, backing, text: style === "neon" ? "HI" : "AB", letterH: 60, depth: style === "solid" ? 12 : style === "double" ? 12 : 20,
+      mount: style === "double" ? "none" : style === "channel" || style === "solid" && backing === "none" || style === "sidelit" || style === "trimless" ? "keyhole" : "screw", holes: true });
     if (!good(p) || !flags(p)) bad.push(`${style}/${backing}`);
   }
-  check(!bad.length, "solid, lit and neon signs on every backing are closed, outward-facing, without torn or flipped edges, and on the bed", bad.join(", "));
+  check(!bad.length, "every style and backing is closed, outward-facing, without torn or flipped edges, and on the bed", bad.join(", "));
 
   console.log("lit channel letters");
   let p = await build({ style: "channel", backing: "none", text: "AB", letterH: 80, depth: 25, wall: 1.6, back: 2, diffuser: 1, diffuserSlot: 2, mount: "keyhole", holes: true });
@@ -104,6 +113,41 @@ function insideMesh(s, p) {
   p = await build({ style: "frame", backing: "none", text: "AB", letterH: 60, depth: 12, wall: 2, ledge: 6, ledgeT: 2, mount: "none" });
   check(MF.sign.cad.some(g => g.name === "FRAME") && /ledge/.test(MF.sign.lines.join(" ")), "the ledge frame keeps its outer edge and opening");
 
+  console.log("side-lit, trimless and double layers");
+  p = await build({ style: "sidelit", backing: "none", text: "AB", letterH: 60, depth: 15, wall: 1.6, back: 2, diffuser: 1, diffuserSlot: 2, wallSlot: 1, mount: "keyhole", holes: true });
+  let sb = p.find(q => q.name === "Returns and backs"), sc = p.find(q => q.name === "Face caps"), slines = MF.sign.lines.join(" ");
+  let sbb = sb && C.solidBounds(sb.solid), scb = sc && C.solidBounds(sc.solid);
+  check(sb && sc && sb.slot === 1 && sc.slot === 0, "side-lit: translucent returns and backs, the opaque face in the body filament", p.map(q => `${q.name} [${q.slot}]`).join(", "));
+  check(sbb && scb && near(sbb.mx[1] - sbb.mn[1], 17, 0.02) && near(scb.mx[1] - scb.mn[1], 1, 0.02), "side-lit: 15 mm returns on a 2 mm back, a 1 mm face cap", `body ${(sbb.mx[1] - sbb.mn[1]).toFixed(1)} mm, cap ${(scb.mx[1] - scb.mn[1]).toFixed(1)} mm`);
+  check(sbb && scb && near((sbb.mx[0] - sbb.mn[0]) - (scb.mx[0] - scb.mn[0]), 2 * (1.6 - 0.5), 0.35), "side-lit: the cap overlaps the returns by 0.5 mm, leaving a lit border", `${(sbb.mx[0] - sbb.mn[0]).toFixed(1)} − ${(scb.mx[0] - scb.mn[0]).toFixed(1)} mm`);
+  check(["FACE", "WALLS", "BACK"].every(n => MF.sign.cad.some(g => g.name === n)), "side-lit keeps its face, wall and back cut layers");
+  check(/edge glows|glue the caps/.test(slines) && /LED strip/.test(slines), "side-lit explains the glowing edge and the strip");
+  const sideSupport = await supportOf();
+  check(sideSupport < 1, "side-lit: the face cap rests on the returns, so the body needs no support", sideSupport.toFixed(1) + " mm²");
+  p = await build({ style: "sidelit", backing: "none", text: "42", letterH: 100, depth: 15, wall: 1.6, back: 2, diffuser: 1, mount: "keyhole", holes: true });
+  const sideKey = await supportOf();
+  check(good(p) && /keyhole/.test(MF.sign.lines.join(" ")) && sideKey < 1, "side-lit keyholes cut through the back plate: no support", sideKey.toFixed(1) + " mm²");
+
+  p = await build({ style: "trimless", backing: "none", text: "AB", letterH: 60, depth: 15, wall: 1.6, back: 2, diffuser: 1, diffuserSlot: 2, mount: "keyhole", holes: true });
+  let tb = p.find(q => q.name === "Trimless bodies"), tc = p.find(q => q.name === "Face caps"), tlines = MF.sign.lines.join(" ");
+  let tbb = tb && C.solidBounds(tb.solid), tcb = tc && C.solidBounds(tc.solid);
+  check(tb && tc && tb.slot === 0 && tc.slot === 2, "trimless: the body in the body filament, the face in the face filament", p.map(q => `${q.name} [${q.slot}]`).join(", "));
+  check(tbb && tcb && near(tcb.mx[0] - tcb.mn[0], tbb.mx[0] - tbb.mn[0], 0.35), "trimless: the face is full size and flush with the walls", `${(tbb.mx[0] - tbb.mn[0]).toFixed(1)} vs ${(tcb.mx[0] - tcb.mn[0]).toFixed(1)} mm`);
+  check(["FACE", "WALLS", "BACK"].every(n => MF.sign.cad.some(g => g.name === n)), "trimless keeps its face, wall and back cut layers");
+  check(/flush/.test(tlines) && /LED strip/.test(tlines), "trimless explains the flush face and the strip");
+
+  p = await build({ style: "double", backing: "none", text: "AB", letterH: 60, depth: 12, layerT: 3, layerInset: 2, diffuserSlot: 2, mount: "none" });
+  let db = p.find(q => q.name === "Base letters"), dt = p.find(q => q.name === "Top letters"), dlines = MF.sign.lines.join(" ");
+  let dbb = db && C.solidBounds(db.solid), dtb = dt && C.solidBounds(dt.solid);
+  check(db && dt && db.slot === 0 && dt.slot === 2, "double layer: a full base and an inset top in the top filament", p.map(q => `${q.name} [${q.slot}]`).join(", "));
+  check(dbb && dtb && near(dbb.mx[1] - dbb.mn[1], 9, 0.02) && near(dtb.mx[1] - dtb.mn[1], 3, 0.02), "double layer: a 9 mm base and a 3 mm top", `base ${(dbb.mx[1] - dbb.mn[1]).toFixed(1)} mm, top ${(dtb.mx[1] - dtb.mn[1]).toFixed(1)} mm`);
+  check(dbb && dtb && near((dbb.mx[0] - dbb.mn[0]) - (dtb.mx[0] - dtb.mn[0]), 4, 0.35), "double layer: the top is inset 2 mm all round", `${(dbb.mx[0] - dbb.mn[0]).toFixed(1)} − ${(dtb.mx[0] - dtb.mn[0]).toFixed(1)} mm`);
+  check(MF.sign.cad.some(g => g.name === "BASE") && MF.sign.cad.some(g => g.name === "TOP"), "double layer keeps BASE and TOP cut layers");
+  check(/Two layers/.test(dlines) && /glue the top/.test(dlines), "double layer explains the two colours and the glue");
+  p = await build({ style: "double", backing: "none", text: "42", letterH: 100, depth: 16, layerT: 2.4, layerInset: 1.2, mount: "keyhole" });
+  const dBase = 16 - 2.4;
+  check(good(p) && /keyhole/.test(MF.sign.lines.join(" ")) && dBase >= 12, "double layer: keyhole pockets go in the base, hidden by the top", `${dBase.toFixed(1)} mm base`);
+
   console.log("cut files, true size");
   p = await build({ style: "channel", backing: "none", text: "AB", letterH: 60, depth: 20, mount: "keyhole", holes: true });
   const cad = MF.sign.cad || [], layers = ["FACE", "WALLS", "BACK", "LEDGE"];
@@ -112,6 +156,9 @@ function insideMesh(s, p) {
   const mm = /width="([\d.]+)mm" height="([\d.]+)mm"/.exec(svg);
   check(mm && +mm[1] > 100 && +mm[2] > 60 && layers.every(n => svg.includes(`data-layer="${n}"`)) && svg.includes('data-layer="LABELS"'), "SVG is true size in millimetres and keeps the layers, with labels apart", mm ? `${mm[1]} × ${mm[2]} mm` : "no size");
   check(/\$INSUNITS\r\n70\r\n4/.test(dxf) && layers.every(n => dxf.includes(`2\r\n${n}\r\n70\r\n0`)), "DXF is in millimetres with the same named layers");
+  p = await build({ style: "double", backing: "none", text: "AB", letterH: 60, depth: 12, layerT: 3, layerInset: 2, mount: "none" });
+  const dsvg = MF.signCAD.svg(MF.sign.cad, "AB"), ddxf = MF.signCAD.dxf(MF.sign.cad);
+  check(dsvg.includes('data-layer="BASE"') && dsvg.includes('data-layer="TOP"') && ddxf.includes("2\r\nBASE\r\n70\r\n0") && ddxf.includes("2\r\nTOP\r\n70\r\n0"), "the double-layer cut files keep BASE and TOP apart");
   const placed = cad.flatMap(g => g.polys.map(q => q.outer)).flat();
   check(placed.every(([x, y]) => isFinite(x) && isFinite(y)), "the cut outlines are the model's contour data, not a screenshot", `${placed.length} points`);
 

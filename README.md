@@ -1,6 +1,6 @@
 # Leterlabs Studio by Dwirafa Studio
 
-**A single-file letter and signage studio, built on Maker Forge (MIT).** Design solid letters, front-lit channel signs, halo letters, acrylic faces and ledge frames, then export **true-size SVG and DXF** cut files for a laser or CNC, plus printable 3MF, STL and OBJ. The shared Maker Forge engine also makes keychains, business cards, patches, lithophanes, project boxes and more.
+**A single-file letter and signage studio, built on Maker Forge (MIT).** Design solid letters, front-lit channel signs, halo letters, side-lit and trimless shells, two-colour stacked letters, acrylic faces and ledge frames, then export **true-size SVG and DXF** cut files for a laser or CNC, plus printable 3MF, STL and OBJ. The shared Maker Forge engine also makes keychains, business cards, patches, lithophanes, project boxes and more.
 
 Free and open source (MIT). One HTML file: no install, no account, no uploads. It runs on your own computer, tablet or phone, even offline.
 
@@ -24,7 +24,7 @@ Every button in the **Start from** sidebar opens with a finished example, so you
 | Make | From | Good to know |
 | --- | --- | --- |
 | **Name keychains, name tags, bag tags** | A name, with charms (♥ ★ any emoji) and a small picture | 34 fonts, raised or engraved letters, a surname on a second line, a credit on the back (your website, for keychains you give away), double-sided tags, one keychain per name from a list |
-| **Signs: house numbers, shop signs, neon** | Your text | Solid letters with keyholes; lit letters for an LED strip with drop-in faces; a groove for LED neon strip; letters on their own, on a rail or a board; the strip's length worked out |
+| **Signs: house numbers, shop signs, neon** | Your text | Solid letters with keyholes; front-lit, side-lit and trimless lit letters for an LED strip; two-colour stacked letters; a groove for LED neon strip; letters on their own, on a rail or a board; the strip's length worked out |
 | **3D reliefs from photos** | A photo of a face, a pet or a place | An AI depth model (in your browser, downloaded when asked for) makes nearer parts stand higher; plaque, round, arch or heart; or rising with brightness |
 | **Gears, bolts and nuts, hinges, snap-fits** | A few numbers | Involute spur gears with the shafts' distance worked out; ISO metric threads M3 to M30 or your own; a hinge that prints already assembled; a snap-fit clip; a fit test that finds your printer's play, used by every part |
 | **Blooming flower lamps** | A few choices | Touch it and the petals open and light up; a tulip, a rose or a lotus; it holds itself open or closed with the servo off; four servos or your own; the board's USB, a USB-C socket, a DC jack or a battery with its charge board and switch; the sketch for the board |

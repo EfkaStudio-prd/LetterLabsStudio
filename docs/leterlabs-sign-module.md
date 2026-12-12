@@ -4,13 +4,22 @@ Status: working draft on branch `letterlabs`, built with `python3 build.py`.
 
 ## What it adds
 
-- Six letter styles on the Make → Sign page: solid, front-lit channel, halo (back-lit,
-  open back), flat face panel, ledge frame, and neon groove.
+- Nine letter styles on the Make → Sign page: solid, front-lit channel, halo (back-lit,
+  open back), flat face panel, ledge frame, neon groove, side-lit, double layer and
+  trimless.
+- Side-lit and trimless are closed shells: a back plate with the keyholes or wire holes,
+  walls, and a separate face cap. Side-lit leaves a lit border round an opaque cap;
+  trimless covers the walls for a flush face.
+- Double layer is two stacked parts in two filaments: a full base with the mounting
+  pockets, and an inset top face, printed flat and glued.
 - Twelve OFL advertising faces: Monoton, Bungee Shade, Bungee Inline, Audiowide,
   Russo One, Black Ops One, Staatliches, Squada One, Rubik Mono One, Zen Dots,
   Michroma and Archivo Black.
+- Twelve more OFL signage faces: Bungee Hairline, Bungee Outline, Wallpoet, Faster One,
+  Rammetto One, Shrikhand, Saira Stencil One, Teko 700, Passion One 700,
+  Chakra Petch 700, Rajdhani 700 and Rye.
 - True-size SVG and DXF cut files for the sign parts, on named layers
-  (`FACE`, `WALLS`, `BACK`, `LEDGE`, `LETTERS`, `BOARD`, `FRAME`, `WALL`).
+  (`FACE`, `WALLS`, `BACK`, `LEDGE`, `BASE`, `TOP`, `LETTERS`, `BOARD`, `FRAME`, `WALL`).
 - The same files in the export ZIP under `cad/letters*`, plus one file per part.
 - An inline preview of the cut file in the Sign panel.
 
@@ -32,8 +41,8 @@ Status: working draft on branch `letterlabs`, built with `python3 build.py`.
 
 | Item | Budget | Current |
 | --- | --- | --- |
-| Built `index.html` | about 6 MB | 5.73 MiB |
-| Twelve new fonts (all subsets) | 400 KB | 363 KB |
+| Built `index.html` | about 7 MB | 6.40 MiB |
+| 24 advertising and signage fonts (all subsets) | about 1 MB | 984 KB |
 | Time to build one cut SVG/DXF | under 20 ms | about 3 ms for a 2-letter 60 mm sign |
 | Preview data URI | under 200 KB typical | 146 KB, cached per build |
 
@@ -58,16 +67,21 @@ npm run test:sign
 node tools-smoke-test.js index.html
 ```
 
-`test:sign` now also checks the halo, face and frame styles, the cut layers of every
-style, the named SVG layers with `LABELS` kept apart, the DXF `$INSUNITS`/layer table,
-and that the cut coordinates come from the model contours. The smoke test covers every
-tab, preset, object and export path; `check:browser` checks the gallery and preview in
-real Chromium.
+`test:sign` now also checks the halo, face and frame styles, the side-lit, trimless and
+double-layer shells, the cut layers of every style, the named SVG layers with `LABELS`
+kept apart, the DXF `$INSUNITS`/layer table, and that the cut coordinates come from the
+model contours. It also checks that each new style is closed, on the bed and needs no
+support. The smoke test covers every tab, preset, object and export path;
+`check:browser` checks the gallery, the new styles and the preview in real Chromium.
 
 ## Known limits
 
-- Halo and frame screw/ledge positions are sensible defaults, not yet a per-style
-  parameter schema.
+- Halo and frame screw/ledge positions, the side-lit 0.5 mm cap overlap and the
+  double-layer inset are sensible defaults, not yet a per-style parameter schema.
+- The side-lit cap ledge, the trimless flush joint and the glued double layer are not
+  yet printed: check the fit and the light spill on a small test letter first.
+- A side-lit cap narrower than the nozzle leaves too thin a border to print; make the
+  letter bigger, the wall thinner, or use trimless.
 - No GLB yet: STL, 3MF and OBJ cover printing and sharing; GLB would need the
   GLTFExporter bundled and is not worth the weight until asked for.
 - No nesting yet: parts are laid side by side with a 12 mm gap.

@@ -367,7 +367,7 @@ A card the size of a bank card (85.6 × 54 mm), or a European, US, Japanese, Aus
 
 ### Signs
 
-Under **Personalise**: house numbers, shop signs and room names, lit or not. Type up to four lines of text, pick a font and the letter height. It prints lying on its back. Pick a **letter style** from the six cards; the panel explains the one you chose and changes the settings to suit it.
+Under **Personalise**: house numbers, shop signs and room names, lit or not. Type up to four lines of text, pick a font and the letter height. It prints lying on its back. Pick a **letter style** from the nine cards; the panel explains the one you chose and changes the settings to suit it. Besides the general lettering fonts there are 24 signage faces, from thin hairline and stencil to heavy display type and neon script.
 
 - **Solid.** Thick letters to screw or hang on a wall. On their own, each has a **keyhole** in its back (a screw in the wall, its head 5 mm out, and the letter hangs on it; letters 12 mm thick or more), or **holes for pins** (8 mm or more).
 - **Front-lit.** Hollow channel letters for an LED strip stuck round the inside of the walls. Each has a hole in its back for the wires and a keyhole to hang it from (the screw's head goes into the hollow and slides up). The **faces** print flat beside them, 1 mm thick in white or natural (the **Face filament**), and drop onto a ledge just inside the top. The ledge slopes at 45°, so nothing needs supports. The panel says how much LED strip you need.
@@ -375,8 +375,11 @@ Under **Personalise**: house numbers, shop signs and room names, lit or not. Typ
 - **Face.** Flat face panels only, for printing thin or cutting from acrylic. Pair them with the **Ledge frame** style, or fit them into a metal or acrylic channel.
 - **Ledge frame.** The frame on its own: walls with an inner ledge, open at both sides, so a face or a back panel drops onto the ledge. Set the **Ledge width** and **Ledge thickness**. The download has the outer edge and the opening.
 - **Neon.** A groove for silicone LED neon strip (6 or 8 mm wide) along each letter, between two walls, on a board. It uses a single-line font, so capitals, digits and - + / . only. Holes at the ends of each stroke let the strip pass to the back; the panel works out the strip's length.
+- **Side-lit.** A closed letter with translucent returns and an opaque face cap that leaves a thin lit border round the edge. Print the returns and back in clear or frost and the face in the body colour; the cap overlaps the returns by 0.5 mm and glues on after the strip is in. The panel works out the strip's length.
+- **Double layer.** A full base layer and an inset top face, in two colours. The two parts print flat and are glued together; the top can be a different filament. Set the **Top layer thickness** and **Top layer inset**. The base keeps the keyhole or pin pockets, hidden by the top.
+- **Trimless.** A flush face with no ledge, over a back plate printed with the walls. The face covers the walls completely, so there is no rim; print the face in white or frost and the walls in the body colour, then glue the face on after wiring.
 - **Backing.** Separate letters, letters **joined by a rail**, **on a board**, or on a **board round the text** that follows the letters. A board gets screw holes at its top corners (lit letters on a board still hang from inside each letter). The styles without a back use separate parts.
-- **Cut files.** Every style keeps its outlines, so the Sign panel and the download include **true-size SVG and DXF** files in millimetres. Each part has its own named layer (`FACE`, `WALLS`, `BACK`, `LEDGE`, `LETTERS`, `BOARD`, `FRAME`, `WALL`); the `LABELS` layer holds only the part names, so switch it off before cutting. The files come from the model's own contours, not from a picture of the 3D view.
+- **Cut files.** Every style keeps its outlines, so the Sign panel and the download include **true-size SVG and DXF** files in millimetres. Each part has its own named layer (`FACE`, `WALLS`, `BACK`, `LEDGE`, `BASE`, `TOP`, `LETTERS`, `BOARD`, `FRAME`, `WALL`); the `LABELS` layer holds only the part names, so switch it off before cutting. The files come from the model's own contours, not from a picture of the 3D view.
 
 A sign wider than your bed says so: make the letters smaller, or print separate letters.
 

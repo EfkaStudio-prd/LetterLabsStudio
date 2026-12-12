@@ -587,7 +587,14 @@ function pageCoverage() {
       const settle = async () => { const r0 = MF.rev; for (let i = 0; i < 40 && MF.rev === r0 && !MF.busy; i++) await sleep(30); for (let i = 0; i < 1200; i++){ if (!MF.busy){ await sleep(60); if (!MF.busy) break; } await sleep(25); } };
       const sel = document.querySelector("#objectSel"); sel.value = "sign"; sel.dispatchEvent(new Event("change")); await settle();
       const out = {};
-      for (const [style, extra] of [["channel", {}], ["solid", { text:"42", depth:12, mount:"keyhole" }], ["neon", { text:"PLAY", letterH:50, depth:10, backing:"outline" }]]){
+      for (const [style, extra] of [
+        ["channel", {}],
+        ["solid", { text:"42", depth:12, mount:"keyhole" }],
+        ["sidelit", { text:"42", mount:"keyhole", holes:true }],
+        ["trimless", { text:"42", mount:"keyhole", holes:true }],
+        ["double", { text:"42", layerT:2.4, layerInset:1.2, mount:"none" }],
+        ["neon", { text:"PLAY", letterH:50, depth:10, backing:"outline" }]
+      ]){
         Object.assign(MF.state.base.sign, { style, text:"BAR", letterH:100, depth:25, backing:"none", mount:"keyhole" }, extra); MF.render(); MF.rebuild(false); await settle();
         await MF.printNow(); for (let i = 0; i < 300 && !MF.print; i++) await sleep(30);
         out[style] = { parts:MF.parts.map(p => p.name), open:MF.parts.reduce((a, p) => a + C.checkMesh(p.solid).open, 0), support:MF.print ? MF.print.overhang.area : -1, strip:MF.sign.strip };

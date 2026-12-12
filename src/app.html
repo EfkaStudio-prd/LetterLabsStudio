@@ -769,7 +769,20 @@ const FONTS = [
   { n:"Rubik Mono One", w:400 },
   { n:"Zen Dots", w:400 },
   { n:"Michroma", w:400 },
-  { n:"Archivo Black", w:400 }
+  { n:"Archivo Black", w:400 },
+  // more signage faces (Leterlabs, Session 121): outline, stencil, condensed, western and techno
+  { n:"Bungee Hairline", w:400, capsOnly:true },
+  { n:"Bungee Outline", w:400, capsOnly:true },
+  { n:"Wallpoet", w:400 },
+  { n:"Faster One", w:400 },
+  { n:"Rammetto One", w:400 },
+  { n:"Shrikhand", w:400 },
+  { n:"Saira Stencil One", w:400 },
+  { n:"Teko", w:700 },
+  { n:"Passion One", w:700 },
+  { n:"Chakra Petch", w:700 },
+  { n:"Rajdhani", w:700 },
+  { n:"Rye", w:400 }
 ];
 /* The fonts are built into this file: fonts/ in the repository holds one WOFF2 file per font, weight and
    alphabet (from the @fontsource packages, copied by tools-fonts.js), and build.py packs them in below, so
@@ -1162,7 +1175,7 @@ const DEFAULTS = () => ({
     relief:{ source:"ai", shape:"rect", width:100, base:2, height:5, subject:true, boost:1, flatten:0.15, contrast:1, smooth:1, invert:false, cell:0.3, border:3, rim:0.6, hole:false, holeDia:4, colour:"one", stand:false },
     sign:{ style:"channel", text:"BAR", font:Math.max(0, FONTS.findIndex(f => f.n === "Anton")), letterH:100, depth:25, wall:1.6, back:2,
       diffuser:1, diffuserSlot:0, wallSlot:0, strip:6, backing:"none", margin:10, mount:"keyhole", holes:true, stand:false,
-      ledge:6, ledgeT:2 },
+      ledge:6, ledgeT:2, layerT:2.4, layerInset:1.2 },
     parts:{ kind:"servoMount", clearance:0.2, set:{} },          // the mechanical parts library (Session 82)
     flower:{ set:C.flower.clean({}), clearance:0.2, show:"lamp", bloom:0, petalSlot:1 },
     birdhouse:{ set:C.bird.clean({}), show:"house", roofSlot:1 },
@@ -9869,8 +9882,8 @@ async function buildSign(){
       for (let y=c.minY;y<=c.maxY;y++) for (let x=c.minX;x<=c.maxX;x++){ const k = y*W + x; if (lab[k] === c.id && sdf[k] > best2 && Math.hypot(x - bx, y - by) > far){ best2 = sdf[k]; bi2 = k; } }
       const at = k => ({ x:((k % W) - W/2)*mm, y:(H/2 - Math.floor(k/W))*mm });
       return { ...at(bi), r:best*mm, wire: bi2 >= 0 ? { ...at(bi2), r:best2*mm } : null }; });
-    const wireR = 2.5, sepMounts = S.backing === "none" && S.mount !== "none";
-    const wireHoles = S.style === "channel" && S.holes ? spots.map(p => sepMounts ? p.wire : p).filter(p => p && p.r > wireR + 1.2).map(p => fitCircle(wireR, 24).map(([u, v]) => [u + p.x, v + p.y])) : [];
+    const wireR = 2.5, litShell = S.style === "sidelit" || S.style === "trimless", sepMounts = S.backing === "none" && S.mount !== "none";
+    const wireHoles = (S.style === "channel" || litShell) && S.holes ? spots.map(p => sepMounts ? p.wire : p).filter(p => p && p.r > wireR + 1.2).map(p => fitCircle(wireR, 24).map(([u, v]) => [u + p.x, v + p.y])) : [];
     const backing = S.backing;
     let boardPolys = null;
     if (backing === "board"){
@@ -9886,18 +9899,26 @@ async function buildSign(){
       for (let i=0;i<lines;i++){ const yc = (H/2 - (top + i*lh - Hl*PX*0.5))*mm; boardPolys.push({ outer:fitRound(b[1] - b[0] - 2, rh, rh/2).map(([u, v]) => [u + (b[0] + b[1])/2, v + yc]), holes:[] }); }
     }
     // channel letters hang from inside each letter (the head goes into the hollow); halo letters from screw holes
-    // through the face; solid ones from their corners or backs; a face or a frame is held by the wall it fits
-    const mounts = S.style === "channel" || S.style === "solid"
-      ? signMounts(boardPolys || letterPolys, S, boardPolys ? clamp(S.margin, 2, 60) : 0, back, S.style === "channel" || !boardPolys ? spots : null)
+    // through the face; solid and double letters from their corners or backs; side-lit and trimless letters from
+    // keyholes or screws through the back plate; a face or a frame is held by the wall it fits
+    const doubleBase = Math.max(1.2, depth - clamp(S.layerT, 0.8, 20));
+    const mounts = S.style === "channel" || S.style === "solid" || S.style === "double"
+      ? signMounts(boardPolys || letterPolys, S, boardPolys ? clamp(S.margin, 2, 60) : 0, S.style === "double" ? doubleBase : back, S.style === "channel" || !boardPolys ? spots : null)
       : S.style === "halo" ? signMounts(letterPolys, S, 0, clamp(S.diffuser, 0.8, 6), spots)
+      : litShell ? signMounts(letterPolys, S, 0, back, spots)
       : { holes:[], solid:null };
+    if (S.mount === "keyhole" && !mounts.holes.length && !mounts.blind)
+      say(S.style === "solid" || S.style === "double" ? "These letters are too small for keyholes: use holes for pins or no mounts." : "These letters are too small for keyholes: use screw holes or no mounts.");
     if (S.style === "channel"){
       const ledge = 1.6, dt = clamp(S.diffuser, 0.6, 3);
       const wallPolys = trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm - s)));
       // the ledge the face rests on, stepped in four so it slopes at 45° and prints without supports
       // (a step traced too coarsely to keep its inside comes out as the whole letter: that one is left out)
       const letterArea = areaOf(letterPolys);
-      const ledgeSteps = [1, 2, 3, 4].map(k => trace(field(s => Math.min(s - wall, wall + ledge*k/4 - s)))).map(L => areaOf(L) > letterArea*0.4 ? [] : L);
+      // the ledge is a full ring from the letter's edge to the inner opening: wide enough to trace reliably,
+      // with only 0.4 mm of each step left exposed under the face
+      const ledgeSteps = [1, 2, 3, 4].map(k => trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm + ledge*k/4 - s))))
+        .map(L => (!L.length || !L.some(p => p.holes.length) || areaOf(L) > letterArea*0.95) ? [] : L);
       const backPolys = withHoles(boardPolys || letterPolys, [...wireHoles, ...mounts.holes]);
       const list = [fitEx(backPolys, 0, back), fitEx(wallPolys, back - 0.01, back + depth)];
       if (boardPolys) list.push(fitEx(withHoles(letterPolys, [...wireHoles, ...mounts.holes]), back - 0.01, back + 0.6));
@@ -9962,6 +9983,57 @@ async function buildSign(){
       addCad("WALL", "Frame wall above the ledge", wallPolys, "#ffd9a6");
       say(`Frame only: ${wallTop} mm walls with a ${ledge} mm ledge, ${lt} mm thick, inside. A face or back panel drops onto the ledge.`);
       say("Print it face down; neither the ledge nor the walls need supports. The SVG/DXF has the outer edge and the opening.");
+    } else if (S.style === "double"){
+      // two layers in two colours: a full base and an inset top face, printed flat and glued together
+      const topT = clamp(S.layerT, 0.8, Math.max(0.8, depth - 1.2)), baseT = Math.max(1.2, depth - topT);
+      const inset = clamp(S.layerInset, 0, 20);
+      let topPolys = inset > 0.05 ? trace(field(s => s - inset)) : letterPolys;
+      if (!topPolys.length) topPolys = letterPolys;
+      const list = [];
+      const pins = mounts.blind && mounts.blind.length === 1;
+      if (mounts.blind && mounts.blind[0].length && baseT >= (pins ? 8 : 12)){
+        const steps = pins ? [[0, Math.min(10, baseT*0.6)]] : [[0, 2.5], [2.5, 6], [6, 6.9], [6.9, 7.8], [7.8, 8.7], [8.7, 9.6]];
+        steps.forEach(([a, b2], i) => list.push(fitEx(withHoles(letterPolys, mounts.blind[i]), a - (i ? 0.01 : 0), b2 + 0.01)));
+        list.push(fitEx(letterPolys, steps[steps.length - 1][1], baseT));
+      } else list.push(fitEx(withHoles(letterPolys, mounts.holes), 0, baseT));
+      parts.push({ name:"Base letters", slot, solid:C.mergeSolids(list) });
+      parts.push({ name:"Top letters", slot:diffuserSlot, solid:fitEx(topPolys, 0, topT) });
+      info.pieces = letterPolys.length;
+      info.letterArea = areaOf(letterPolys) / 1e6;
+      info.faceArea = areaOf(topPolys) / 1e6;
+      addCad("BASE", "Double-layer base", letterPolys, "#ffb3c7");
+      addCad("TOP", "Double-layer inset top", topPolys, "#cfe3ff");
+      say(`Two layers: a ${baseT.toFixed(1)} mm base and a ${topT.toFixed(1)} mm top inset ${inset.toFixed(1)} mm. Print or cut them in two colours, then glue the top onto the base.`);
+      if (S.mount === "keyhole") say("Each base has a keyhole in its back: the top layer covers the pocket from the front.");
+      if (S.mount === "pins") say("Each base has a blind hole in its back for a 4 mm pin or screw.");
+    } else if (S.style === "sidelit" || S.style === "trimless"){
+      // a closed shell: a back plate, returns, and a separate face cap. Side-lit puts the light out through the
+      // returns (the body prints in clear or frost); trimless keeps the face flush and lit (the face is the diffuser)
+      const ft = clamp(S.diffuser, 0.6, 3);
+      const wallPolys = trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm - s)));
+      const backPolys = withHoles(letterPolys, [...wireHoles, ...mounts.holes]);
+      const bodySlot = S.style === "sidelit" ? clamp(S.wallSlot, 0, state.slots.length-1) : slot;
+      const faceSlot = S.style === "sidelit" ? slot : diffuserSlot;
+      // side-lit: the face cap overlaps the returns by 0.5 mm, leaving a lit border; trimless: it covers the wall, flush
+      const capOverlap = 0.5;
+      let facePolys = S.style === "sidelit" ? trace(field(s => s - Math.max(0.2, wall - capOverlap))) : letterPolys;
+      if (!facePolys.length) facePolys = letterPolys;
+      const body = [fitEx(backPolys, 0, back), fitEx(wallPolys, back - 0.01, back + depth)];
+      parts.push({ name: S.style === "sidelit" ? "Returns and backs" : "Trimless bodies", slot: bodySlot, solid:C.mergeSolids(body) });
+      parts.push({ name:"Face caps", slot:faceSlot, solid:fitEx(facePolys, 0, ft) });
+      const inner = trace(field(s => s - wall - 1));
+      strip = loopLength(inner);
+      info.letterArea = areaOf(letterPolys) / 1e6;
+      info.faceArea = areaOf(facePolys) / 1e6;
+      info.wallLength = loopLength(wallPolys) / 1000;
+      addCad("FACE", S.style === "sidelit" ? "Side-lit face caps" : "Trimless face", facePolys, "#cfe3ff");
+      addCad("WALLS", S.style === "sidelit" ? "Translucent returns" : "Trimless walls", wallPolys, "#ffb3c7");
+      addCad("BACK", "Back plate", backPolys, "#ffd9a6");
+      if (S.style === "sidelit") say(`Side-lit letters: an opaque ${ft} mm face cap inset ${Math.max(0.2, wall - 0.5).toFixed(2)} mm inside ${depth} mm translucent returns and overlapping them by 0.5 mm, so the edge glows. Print the returns and backs in clear or frost, the face in the body colour; glue the caps on after the strip is in.`);
+      else say(`Trimless letters: a flush ${ft} mm face with no ledge, on ${depth} mm walls. Print the face in white or frost and the walls in the body colour; glue the caps on after wiring.`);
+      if (strip) say(`About ${(strip/10).toFixed(0)} cm of LED strip, stuck round the inside of the walls.`);
+      if (S.holes) say("A hole in each back plate lets the LED wires out.");
+      if (mounts.holes.length) say("The keyholes or screw holes go through the back plate; the screw heads sit inside the hollow letter.");
     } else {
       const list = [];
       if (boardPolys) list.push(fitEx(withHoles(boardPolys, mounts.holes), 0, back));
@@ -10005,6 +10077,9 @@ async function buildSign(){
 const signMountOptions = S => S.style === "channel" ? [["keyhole","Keyholes"],["screw","Screw holes"],["none","None"]]
   : S.style === "halo" ? [["screw","Screw holes"],["none","None"]]
   : S.style === "face" || S.style === "frame" ? [["none","None"]]
+  : S.style === "sidelit" || S.style === "trimless" ? [["keyhole","Keyholes"],["screw","Screw holes"],["none","None"]]
+  : S.style === "double" ? (Math.max(1.2, clamp(S.depth, 2, 80) - clamp(S.layerT, 0.8, 20)) >= 12 ? [["keyhole","Keyholes"],["pins","Holes for pins"],["none","None"]]
+      : Math.max(1.2, clamp(S.depth, 2, 80) - clamp(S.layerT, 0.8, 20)) >= 8 ? [["pins","Holes for pins"],["none","None"]] : [["none","None"]])
   : S.style === "solid" && S.backing === "none" ? [["keyhole","Keyholes"],["pins","Holes for pins"],["none","None"]] : [["screw","Screw holes"],["none","None"]];
 // outlines with extra holes, each hole given to the outline it lies in (a hole outside an outline would tear it)
 function withHoles(polys, holes){
@@ -10022,7 +10097,9 @@ function signMounts(polys, S0, inset, back, spots){
   const out = { holes:[], solid:null };
   if (S.mount === "none" || !polys || !polys.length) return out;
   let pts = [];
-  if (spots) pts = spots.filter(p => p.r > 5).map(p => [p.x, p.y]);
+  // a keyhole needs the whole 9.2 mm slot inside the letter, not just the 4.5 mm entry
+  const need = S.mount === "keyhole" ? 10.5 : 5;
+  if (spots) pts = spots.filter(p => p.r > need).map(p => [p.x, p.y]);
   else {
     let b = [Infinity, -Infinity, Infinity, -Infinity];
     polys.forEach(p => p.outer.forEach(([x, y]) => { b = [Math.min(b[0], x), Math.max(b[1], x), Math.min(b[2], y), Math.max(b[3], y)]; }));
@@ -10039,7 +10116,7 @@ function signMounts(polys, S0, inset, back, spots){
         return out2; }
     : p => fitCircle(S.mount === "pins" ? 2.1 : 2.25, 24).map(([u, v]) => [u + p[0], v + p[1]]);
   if (S.mount === "pins"){ out.blind = [pts.map(shape)]; return out; }      // blind from the back: see buildSign
-  if (S.mount === "keyhole" && S.style === "solid"){
+  if (S.mount === "keyhole" && (S.style === "solid" || S.style === "double")){
     // a keyhole pocket in a solid back: the keyhole's outline in the first 2.5 mm, then a slot as wide as the screw's
     // head above it, for the head to slide up into
     const slot = r => p => { const L = []; for (let i=0;i<=16;i++){ const a = Math.PI + Math.PI*i/16; L.push([p[0] + r*Math.cos(a), p[1] + r*Math.sin(a)]); }
@@ -10056,7 +10133,10 @@ const SIGN_STYLES = [
   ["halo", "Halo", "Back-lit, open back"],
   ["face", "Face", "Acrylic panel / laser"],
   ["frame", "Ledge frame", "Frame only, no face"],
-  ["neon", "Neon", "Groove for LED neon"]
+  ["neon", "Neon", "Groove for LED neon"],
+  ["sidelit", "Side-lit", "Lit acrylic returns"],
+  ["double", "Double layer", "Two colours, stacked"],
+  ["trimless", "Trimless", "Flush face, no ledge"]
 ];
 const SIGN_STYLE_HELP = {
   solid: "Solid letters for a wall, a fence or a house number. Stretch them, paint them or print them in one colour.",
@@ -10064,7 +10144,10 @@ const SIGN_STYLE_HELP = {
   halo: "A closed face with returns and an open back. Mount it on standoffs or a raceway so the light spills onto the wall behind.",
   face: "Flat face panels only: print them thin, or cut them from acrylic with the SVG/DXF. Pair them with the Ledge frame style.",
   frame: "The frame only: walls with an inner ledge, open at both sides. A face or back panel drops onto the ledge. The Leterlabs frame product.",
-  neon: "Two walls with a groove between them for silicone LED neon strip, on a board that follows the text."
+  neon: "Two walls with a groove between them for silicone LED neon strip, on a board that follows the text.",
+  sidelit: "An opaque face on translucent returns: the LED strip inside lights the sides. Print the returns in clear or frost, the face in the body colour, and glue the caps on after wiring.",
+  double: "Two stacked layers in two colours: a full base and an inset top face. Print or cut both, then glue the top onto the base. The top can be a different filament.",
+  trimless: "A flush face with no ledge: the face cap sits on the walls over a back plate that is printed with them. Print the face in white or frost, the walls in the body colour, and glue the face on after wiring."
 };
 function signStyleIcon(kind){
   const A = "#e5484d", B = "#ffb3c7", C = "#8ecae6", D = "#ffd9a6";
@@ -10074,6 +10157,9 @@ function signStyleIcon(kind){
   if (kind === "halo") return s(`<rect x="6" y="6" width="52" height="5" fill="${C}"/><rect x="6" y="11" width="5" height="17" fill="${B}"/><rect x="53" y="11" width="5" height="17" fill="${B}"/><path d="M22 31l-4 4M32 31v5M42 31l4 4" stroke="${A}" stroke-width="2" stroke-linecap="round"/>`);
   if (kind === "face") return s(`<rect x="8" y="14" width="48" height="7" rx="1" fill="${C}"/>`);
   if (kind === "frame") return s(`<rect x="7" y="8" width="8" height="22" fill="${B}"/><rect x="15" y="24" width="11" height="6" fill="${D}"/><rect x="49" y="8" width="8" height="22" fill="${B}"/><rect x="38" y="24" width="11" height="6" fill="${D}"/>`);
+  if (kind === "sidelit") return s(`<rect x="7" y="24" width="50" height="4" fill="${A}"/><rect x="7" y="12" width="7" height="12" fill="${B}"/><rect x="50" y="12" width="7" height="12" fill="${B}"/><rect x="14" y="7" width="36" height="5" fill="${C}"/><path d="M4 15H1m59 0h3" stroke="${A}" stroke-width="2" stroke-linecap="round"/>`);
+  if (kind === "double") return s(`<rect x="7" y="20" width="50" height="8" fill="${B}"/><rect x="13" y="10" width="38" height="10" fill="${D}"/><rect x="19" y="10" width="26" height="3" fill="${C}"/>`);
+  if (kind === "trimless") return s(`<rect x="7" y="8" width="50" height="21" fill="${B}"/><rect x="7" y="8" width="50" height="5" fill="${C}"/><rect x="13" y="28" width="38" height="3" fill="${A}"/>`);
   return s(`<rect x="6" y="10" width="8" height="20" fill="${B}"/><rect x="50" y="10" width="8" height="20" fill="${B}"/><circle cx="32" cy="20" r="6" fill="${A}"/>`);
 }
 function signFields(p){
@@ -10088,6 +10174,7 @@ function signFields(p){
     b.onclick = () => {
       S.style = k;
       S.backing = k === "channel" || k === "solid" ? (S.backing === "board" || S.backing === "outline" || S.backing === "rail" ? S.backing : "none") : k === "neon" ? (S.backing === "outline" ? "outline" : "board") : "none";
+      if (k === "double" && S.depth < 4) S.depth = 4;
       const mo = signMountOptions(S); if (!mo.some(([x]) => x === S.mount)) S.mount = mo[0][0];
       renderTab(); baseChanged(); pushHistory();
     };
@@ -10101,16 +10188,22 @@ function signFields(p){
   let t0 = 0; w.querySelector("textarea").oninput = e => { S.text = e.target.value.slice(0, 200); clearTimeout(t0); t0 = setTimeout(()=>{ baseChanged(); pushHistory(); }, 400); };
   if (S.style !== "neon") fontField(p, ()=>S.font, v=>{ S.font = v; renderTab(); baseChanged(); }, String(S.text || "").split("\n")[0] || "42");
   numField(p,{ label:"Letter height (mm)", min:15,max:400,step:1, get:()=>S.letterH, set:v=>S.letterH=v, onChange:baseChanged });
-  if (S.style !== "face") numField(p,{ label: S.style === "solid" ? "Thickness (mm)" : "Wall height (mm)", min:2,max:80,step:0.5, get:()=>S.depth, set:v=>S.depth=v, onChange:baseChanged });
-  if (S.style === "channel" || S.style === "halo" || S.style === "frame" || S.style === "neon")
+  if (S.style !== "face") numField(p,{ label: S.style === "solid" ? "Thickness (mm)" : S.style === "double" ? "Total thickness (mm)" : "Wall height (mm)", min: S.style === "double" ? 4 : 2, max:80,step:0.5, get:()=>S.depth, set:v=>S.depth=v, onChange:baseChanged });
+  if (S.style === "channel" || S.style === "halo" || S.style === "frame" || S.style === "neon" || S.style === "sidelit" || S.style === "trimless")
     numField(p,{ label:"Wall thickness (mm)", min:0.8,max:6,step:0.1, get:()=>S.wall, set:v=>S.wall=v, onChange:baseChanged });
   if (S.style === "neon"){
     numField(p,{ label:"LED neon strip width (mm)", min:3,max:20,step:0.5, get:()=>S.strip, set:v=>S.strip=v, onChange:baseChanged, sub:()=>"Silicone LED neon is usually 6 or 8 mm wide." });
     slotField(p, "Wall filament", ()=>String(S.wallSlot), v=>{ S.wallSlot = +v; baseChanged(); });
   }
-  if (S.style === "channel" || S.style === "halo" || S.style === "face"){
-    numField(p,{ label:"Face thickness (mm)", min:0.6,max: S.style === "face" ? 10 : 3, step:0.1, get:()=>S.diffuser, set:v=>S.diffuser=v, onChange:baseChanged, sub:()=>S.style === "face" ? "A thin printed face, or the acrylic you will cut." : "Thinner lets more light through; 1 mm in white is a good start." });
-    slotField(p, "Face filament", ()=>String(S.diffuserSlot), v=>{ S.diffuserSlot = +v; baseChanged(); });
+  if (S.style === "channel" || S.style === "halo" || S.style === "face" || S.style === "sidelit" || S.style === "trimless"){
+    numField(p,{ label: S.style === "sidelit" ? "Face cap thickness (mm)" : "Face thickness (mm)", min:0.6,max: S.style === "face" ? 10 : 3, step:0.1, get:()=>S.diffuser, set:v=>S.diffuser=v, onChange:baseChanged, sub:()=>S.style === "face" ? "A thin printed face, or the acrylic you will cut." : "Thinner lets more light through; 1 mm in white is a good start." });
+    if (S.style === "sidelit") slotField(p, "Returns filament", ()=>String(S.wallSlot), v=>{ S.wallSlot = +v; baseChanged(); });
+    else slotField(p, "Face filament", ()=>String(S.diffuserSlot), v=>{ S.diffuserSlot = +v; baseChanged(); });
+  }
+  if (S.style === "double"){
+    numField(p,{ label:"Top layer thickness (mm)", min:0.8,max:20,step:0.1, get:()=>S.layerT, set:v=>S.layerT=v, onChange:baseChanged, sub:()=>"The inset face; the rest of the total thickness is the base." });
+    numField(p,{ label:"Top layer inset (mm)", min:0,max:20,step:0.1, get:()=>S.layerInset, set:v=>S.layerInset=v, onChange:baseChanged, sub:()=>"How far the top layer is inset from the base outline." });
+    slotField(p, "Top layer filament", ()=>String(S.diffuserSlot), v=>{ S.diffuserSlot = +v; baseChanged(); });
   }
   if (S.style === "frame"){
     numField(p,{ label:"Ledge width (mm)", min:1,max:20,step:0.5, get:()=>S.ledge, set:v=>S.ledge=v, onChange:baseChanged, sub:()=>"How far the face or back panel rests on the frame." });
@@ -10124,11 +10217,11 @@ function signFields(p){
     if (opts.length > 1) selField(g2, "Backing", opts, ()=>S.backing, v=>{ S.backing = v; renderTab(); baseChanged(); });
     else S.backing = "none";
     if (S.backing !== "none" && S.backing !== "rail") numField(g2,{ label:"Board margin (mm)", min:2,max:60,step:1, get:()=>S.margin, set:v=>S.margin=v, onChange:baseChanged });
-    if (S.style === "channel" || S.style === "solid") numField(g2,{ label:"Back thickness (mm)", min:0.8,max:10,step:0.1, get:()=>S.back, set:v=>S.back=v, onChange:baseChanged });
+    if (S.style === "channel" || S.style === "solid" || S.style === "sidelit" || S.style === "trimless") numField(g2,{ label:"Back thickness (mm)", min:0.8,max:10,step:0.1, get:()=>S.back, set:v=>S.back=v, onChange:baseChanged });
     const mopts = signMountOptions(S);
     if (!mopts.some(([k]) => k === S.mount)) S.mount = mopts[0][0];
     if (mopts.length > 1) selField(g2, "Mounts", mopts, ()=>S.mount, v=>{ S.mount = v; renderTab(); baseChanged(); });
-    if (S.style === "channel" || S.style === "neon") checkField(g2, S.style === "neon" ? "Holes for the strip to pass to the back" : "A hole in each letter for the wires", ()=>S.holes, v=>{ S.holes = v; baseChanged(); });
+    if (S.style === "channel" || S.style === "neon" || S.style === "sidelit" || S.style === "trimless") checkField(g2, S.style === "neon" ? "Holes for the strip to pass to the back" : "A hole in each letter for the wires", ()=>S.holes, v=>{ S.holes = v; baseChanged(); });
     if (S.backing !== "none") checkField(g2, "A stand for a desk or a shelf", ()=>S.stand === true, v=>{ S.stand = v; baseChanged(); });
   }, true);
   const inf = document.createElement("div"); inf.className = "field full";
@@ -19511,7 +19604,7 @@ const LIMITS_AT = { "sym.size":[0.4,3], "pic.size":[0.4,3], "outline.width":[0.2
   "clip.cable":[1,40], "clip.count":[1,8], "clip.width":[4,40], "clip.screw":[1.5,8], "spacer.od":[3,120], "spacer.id":[0,110], "spacer.h":[0.4,100], "fit.gap":[0,1],
   "fuse.dia":[2,12], "fuse.len":[10,60], "fuse.wire":[1,6], "fuse.coil":[0.4,3], "fuse.od":[10,60],
   "sign.letterH":[15,400], "sign.depth":[2,80], "sign.wall":[0.8,6], "sign.back":[0.8,10], "sign.diffuser":[0.6,3], "sign.strip":[3,20], "sign.margin":[2,60],
-  "sign.ledge":[1,20], "sign.ledgeT":[0.8,6],
+  "sign.ledge":[1,20], "sign.ledgeT":[0.8,6], "sign.layerT":[0.8,20], "sign.layerInset":[0,20],
   "relief.width":[20,300], "relief.base":[0.6,20], "relief.height":[0.3,40], "relief.flatten":[0,0.9], "relief.contrast":[0.3,3], "relief.smooth":[0,6], "relief.cell":[0.15,1.5],
   "tracer.edgeSize":[0.2,5], "tracer.edgeBottom":[0,1], "relief.border":[0,20], "relief.rim":[0,1.5], "relief.holeDia":[2,12], "relief.boost":[0,2],
   // Session 78, found by fuzzing project files: these were held only at ±100 000 (a circuit board's border of 100 000 mm
@@ -19943,7 +20036,7 @@ function sanitizeProject(data){
     } else if ("relief" in st.base) delete st.base.relief;
     if (st.base.sign && typeof st.base.sign === "object" && !Array.isArray(st.base.sign)){
       const sg = st.base.sign = Object.assign(DEFAULTS().base.sign, st.base.sign);
-      sg.style = pick(sg.style, ["solid","channel","halo","face","frame","neon"], "channel"); sg.backing = pick(sg.backing, ["none","rail","board","outline"], "none");
+      sg.style = pick(sg.style, ["solid","channel","halo","face","frame","neon","sidelit","double","trimless"], "channel"); sg.backing = pick(sg.backing, ["none","rail","board","outline"], "none");
       sg.mount = pick(sg.mount, ["keyhole","screw","pins","none"], "keyhole"); sg.holes = sg.holes === true; sg.stand = sg.stand === true; sg.text = cleanStr(sg.text, 200, "");
       for (const f of ["font","diffuserSlot","wallSlot"]) sg[f] = Math.max(0, Math.min(f === "font" ? FONTS.length-1 : 7, Math.round(+sg[f] || 0)));
       for (const [f, dv] of Object.entries(D0.sign)) if (typeof dv === "number" && !isFinite(+sg[f])) sg[f] = dv; else if (typeof dv === "number") sg[f] = +sg[f];

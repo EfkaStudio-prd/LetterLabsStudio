@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maker Forge: free multi-colour 3D print designer</title>
-<meta name="description" content="Free multi-colour (multi-color) 3D print designer in your browser. Make name keychains, patches, car badges, phone cases, lithophanes, jigsaw puzzles, cookie cutters, lightboxes, project boxes and painted models from names, photos and logos, and export 3MF for Bambu Studio, OrcaSlicer and PrusaSlicer. No install, no account, no uploads.">
-<meta name="keywords" content="multi-colour 3D printing, multicolor 3D print, 3MF, image to STL, photo to STL, SVG to STL, keychain generator, name tag, lithophane maker, jigsaw puzzle generator, cookie cutter generator, phone case generator, project box generator, electronics enclosure, PCB art, lightbox, plastic canvas, Bambu Lab AMS, Prusa MMU3, OrcaSlicer, PrusaSlicer, Bambu Studio, GLB to 3MF, glTF, AI 3D model printing, remove background">
-<meta name="application-name" content="Maker Forge">
+<title>Leterlabs Studio by Dwirafa Studio — signs, letters and cut files</title>
+<meta name="description" content="Leterlabs Studio by Dwirafa Studio: design solid, channel, halo, acrylic face and ledge-frame signs in your browser. Export true-size SVG and DXF cut files plus printable 3MF, STL and OBJ. No install, no account, no uploads.">
+<meta name="keywords" content="letter sign maker, channel letters, halo letters, acrylic sign, LED sign, signage design, true size DXF, true size SVG, laser cut letters, CNC letters, 3D printed letters, 3MF, STL, Bambu Studio, OrcaSlicer, PrusaSlicer">
+<meta name="application-name" content="Leterlabs Studio">
 <meta name="theme-color" content="#1f6f8b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231f6f8b'/%3E%3Crect x='6.5' y='7' width='19' height='4' rx='2' fill='%23fff'/%3E%3Crect x='9' y='12.5' width='14' height='4' rx='2' fill='%23fff' opacity='.85'/%3E%3Crect x='11.5' y='18' width='9' height='4' rx='2' fill='%23fff' opacity='.7'/%3E%3Cpath d='M14 23.5h4l-2 3.2z' fill='%23fff'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Maker Forge: free multi-colour 3D print designer">
-<meta property="og:description" content="Turn names, photos and logos into multi-colour 3D prints, right in your browser. Exports 3MF for Bambu Studio, OrcaSlicer and PrusaSlicer.">
-<meta property="og:image" content="https://raw.githubusercontent.com/Retr0Plus95/Maker-Forge/main/docs/images/examples-gallery.jpg">
+<meta property="og:site_name" content="Leterlabs Studio">
+<meta property="og:title" content="Leterlabs Studio by Dwirafa Studio — signs, letters and cut files">
+<meta property="og:description" content="Design signs and letters in your browser, then export true-size SVG and DXF for the laser or CNC, and 3MF, STL or OBJ for the printer.">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Maker Forge","applicationCategory":"DesignApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","url":"https://github.com/Retr0Plus95/Maker-Forge","description":"Free, open-source multi-colour 3D print designer that runs in the browser and exports 3MF, STL and OBJ."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Leterlabs Studio","alternateName":"Leterlabs Studio by Dwirafa Studio","applicationCategory":"DesignApplication","operatingSystem":"Any (web browser)","creator":{"@type":"Organization","name":"Dwirafa Studio"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","isBasedOn":"https://github.com/Retr0Plus95/Maker-Forge","description":"Browser-based letter and signage designer with true-size SVG/DXF cut files and 3MF, STL and OBJ exports."}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
 /* which release these styles are from (build.py writes it): freshStyles() checks it against the page's own */
@@ -128,6 +129,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .appbar .grow{flex:1}
 .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;letter-spacing:-0.01em;margin-right:10px}
 .logo svg{display:block}
+.logo .brand{display:grid;gap:1px;line-height:1.05}
+.logo .brand small{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:0.03em}
 .ver{font-size:10.5px;font-weight:700;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
 .toptabs{display:flex;gap:3px;padding:4px;background:var(--panel2);border-radius:12px}
 .toptabs button{border:none;background:none;border-radius:9px;padding:7px 14px;cursor:pointer;color:var(--muted);
@@ -345,7 +348,7 @@ textarea.ta{resize:vertical;min-height:52px;font-size:13px}
 .seg.two{grid-template-columns:repeat(2,1fr)}
 .seg button{border:none;background:none;border-radius:7px;padding:7px 4px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-/* sign letter styles (LetterLabs): a gallery of little diagrams, not just words */
+/* sign letter styles (Leterlabs): a gallery of little diagrams, not just words */
 .stylegallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 0}
 .stylecard{border:1px solid var(--line);background:var(--field);border-radius:10px;padding:6px 6px 7px;cursor:pointer;
   display:grid;gap:3px;justify-items:center;text-align:center;line-height:1.2}
@@ -545,8 +548,8 @@ button.pchip.pick[aria-pressed="true"]{border-color:var(--accent);box-shadow:ins
 <body>
 <div class="app">
   <header class="appbar">
-    <div class="logo" aria-label="Maker Forge">
-      <!-- Maker Forge mark: printed layers stacking up into a tapered nozzle, with a fresh bead of filament -->
+    <div class="logo" aria-label="Leterlabs Studio by Dwirafa Studio" title="Leterlabs Studio by Dwirafa Studio">
+      <!-- Leterlabs Studio keeps the Maker Forge mark: printed layers stacking into a tapered nozzle -->
       <svg viewBox="0 0 32 32" width="28" height="28" role="img" aria-hidden="true">
         <rect x="1" y="1" width="30" height="30" rx="9" fill="var(--accent)"/>
         <rect x="6.5" y="7" width="19" height="4" rx="2" fill="var(--accent-ink)"/>
@@ -554,7 +557,7 @@ button.pchip.pick[aria-pressed="true"]{border-color:var(--accent);box-shadow:ins
         <rect x="11.5" y="18" width="9" height="4" rx="2" fill="var(--accent-ink)" opacity=".7"/>
         <path d="M14 23.5h4l-2 3.2z" fill="var(--accent-ink)"/>
       </svg>
-      <span>Maker&nbsp;Forge</span><span class="ver" id="verBadge">v0.55.0</span>
+      <span class="brand"><b>Leterlabs&nbsp;Studio</b><small>by Dwirafa Studio</small></span><span class="ver" id="verBadge">v0.55.0</span>
     </div>
     <nav class="toptabs" role="tablist" id="tabs"></nav>
     <div class="grow"></div>
@@ -567,7 +570,7 @@ button.pchip.pick[aria-pressed="true"]{border-color:var(--accent);box-shadow:ins
       <button class="rail-icon" id="themeBtn" title="Light or dark" aria-label="Theme">◐<span class="lbl" aria-hidden="true">Light or dark</span></button>
       <button class="rail-icon" id="settingsBtn" title="Settings" aria-label="Settings">⚙<span class="lbl" aria-hidden="true">Settings</span></button>
       <button class="rail-icon" id="helpBtn" title="User manual: how everything works" aria-label="User manual"><b style="font-size:16px">?</b><span class="lbl" aria-hidden="true">User manual</span></button>
-      <button class="rail-icon" id="aboutBtn" title="About Maker Forge" aria-label="About">ⓘ<span class="lbl" aria-hidden="true">About</span></button>
+      <button class="rail-icon" id="aboutBtn" title="About Leterlabs Studio by Dwirafa Studio" aria-label="About">ⓘ<span class="lbl" aria-hidden="true">About</span></button>
     </div>
     <button class="btn primary" id="dockExport">Download files</button>
     <div class="progress" id="progress" aria-hidden="true"><span></span></div>
@@ -644,14 +647,14 @@ button.pchip.pick[aria-pressed="true"]{border-color:var(--accent);box-shadow:ins
 </script>
 <script>
 /*
- * Maker Forge — multi-colour 3D print studio (MIT licensed).
+ * Leterlabs Studio by Dwirafa Studio — letter and signage studio (MIT licensed, based on Maker Forge).
  *  1 constants   2 state/history   3 helpers   4 object generators
  *  5 artwork     6 scene/rebuild   7 checks     8 interface   9 export
  */
 (function(){
 /* Trusted Types (Session 91): where a website asks for them (forge.retr0plus.se does, as Maker Forge Bench does
    at the same address), the browser lets nothing start a script or write HTML into the page except through these
-   rules. Three named ones for the few places that need them: mf-url (a worker or script Maker Forge made itself,
+   rules. Three named ones for the few places that need them: mf-url (a worker or script Leterlabs Studio made itself,
    from a blob: of this page), mf-xml (a data file read by DOMParser, whose documents never run anything) and
    mf-tpl (the cleaner's own scratch copy). Everything else that writes HTML goes through "default", which cleans
    it first: no scripts, frames, plugins, forms, styles or event handlers, no javascript: or data: links (pictures
@@ -671,7 +674,7 @@ const TT = (() => {
   const note = what => { if (out.stripped.length < 50) out.stripped.push(what); };
   let url, xml, tpl, scratch = null;
   try {
-    url = tt.createPolicy("mf-url", { createScriptURL: u => { const ok = mine(u); if (!ok) throw new TypeError("Maker Forge only starts scripts it made itself"); return ok; } });
+    url = tt.createPolicy("mf-url", { createScriptURL: u => { const ok = mine(u); if (!ok) throw new TypeError("Leterlabs Studio only starts scripts it made itself"); return ok; } });
     xml = tt.createPolicy("mf-xml", { createHTML: s => s });
     tpl = tt.createPolicy("mf-tpl", { createHTML: s => s });
   } catch (e) { return out; }   // the page's rules don't allow these names: Trusted Types aren't asked for here
@@ -754,7 +757,7 @@ const FONTS = [
   { n:"Cinzel", w:700 },
   { n:"Orbitron", w:800 },
   { n:"Press Start 2P", w:400 },
-  // advertising and signage faces (LetterLabs, Session 120): display, neon, condensed and technical
+  // advertising and signage faces (Leterlabs, Session 120): display, neon, condensed and technical
   { n:"Monoton", w:400 },
   { n:"Bungee Shade", w:400 },
   { n:"Bungee Inline", w:400 },
@@ -947,7 +950,7 @@ const PRESETS = {
     tip:"Pick a metric size or type your own. Both print standing, with no supports; the nut has the fit gap of play." },
   "Replacement knob":{ base:{ type:"fixit", fixit:{ kind:"knob" } },
     tip:"Measure the shaft with calipers: its diameter, and the flat if it has one. The knob prints on its top." },
-  // From the workshop (Session 94): the owner's own boxes, as they made them (the owner, Session 90: every finished project becomes part of Maker Forge)
+  // From the workshop (Session 94): the owner's own boxes, as they made them (the owner, Session 90: every finished project becomes part of Leterlabs Studio)
   "RGB lamp controller":{ base:{ type:"enclosure", enclosure:{ w:171,d:91,h:50,wall:2.4,floor:2.4,radius:4,lid:"screw",lidThick:2.4,lipH:3,lipW:1.2,fit:0.2,fasten:"insert",screw:"M3",head:"sink",teardrop:true,grow:true,lensSlot:0,clear:0.2,magnet:"6x2",feet:"none",footSize:"8",footDepth:1,labelH:4,labelLine:0.6,labelDepth:0.4,test:false,board:"custom",boardX:30,boardY:0,boardRot:false,standH:5,bw:90,bd:70,bsx:84,bsy:64,bscrew:"M2.5",boxSlot:1,lidSlot:1,
       cut:[
         {face:"front",kind:"round",u:8,v:36,rot:false,label:"IR",labelPos:"below",top:"flat",notch:false,dia:6.5},
@@ -1345,7 +1348,8 @@ function updateHistoryButtons(){ $("#undoBtn").disabled = history.past.length < 
 // the imported model a project was made with, when it did not come with the project ("" otherwise)
 function missingModel(){ return state.base.type === "stl" && !stlData && state.base.stl && state.base.stl.name ? state.base.stl.name.replace(/ \([\d,.\s\u00a0\u202f]+ triangles\)$/, "") : ""; }
 // withModel: a project file keeps an imported model (its triangles, Y up, and the paint it came with);
-// the autosave, the recent list and share links leave it out and ask for the file again
+// the autosave, the recent list and share links leave it out and ask for the file again.
+// The "Maker Forge" app key stays on purpose: it is the project format Leterlabs Studio inherited.
 function projectPayload(withModel){
   const model = withModel && state.base.type === "stl" && stlData ? { name:state.base.stl.name,
     tris:b64url(new Uint8Array(stlData.buffer, stlData.byteOffset, stlData.byteLength)), paint:stlPaint ? b64url(stlPaint) : null,
@@ -1618,7 +1622,7 @@ function textCanvas(t){
   return c;
 }
 /* ---- the icon maker (Session 49) ----
-   Icons drawn for Maker Forge on a 24-unit grid (y down), as lists of shapes:
+   Icons drawn for Leterlabs Studio on a 24-unit grid (y down), as lists of shapes:
      ["p", d, st, turn]           a path: M L H V C S Q Z, absolute or relative; turn: degrees round the middle (12, 12)
      ["c", cx, cy, r, st]         a circle          ["a", cx, cy, r, from, to, st]  an arc, clockwise, in degrees (0 = right)
      ["r", x, y, w, h, rx, st]    a rectangle with round corners
@@ -3697,14 +3701,14 @@ function encFirmware(E, I, title){
   const nameOf = (e, n) => (e ? e.label.replace(/\s*\(.*$/, "") : "Part") + (n > 1 ? ` ${n}` : ""), gpio = p => /^(gpio)?\d+$/i.test(p.trim()) ? (/^\d+$/.test(p.trim()) ? `GPIO${p.trim()}` : p.trim().toUpperCase()) : p.trim();
   const fam = ESPHOME_BOARDS.find(([re]) => re.test(main.key));
   if (!fam){
-    const lines = [`// Pins for ${title || "my box"}, from Maker Forge's wiring plan: check each one against your board.`, ""];
+    const lines = [`// Pins for ${title || "my box"}, from Leterlabs Studio's wiring plan: check each one against your board.`, ""];
     const used = new Map();
     wires.forEach(w => { const e = other(w), p = pinOf(w).trim(); if (!p || /^(gnd|5v|3v3|3\.3v|vin|vcc|aref|reset)$/i.test(p)) return;
       const base = nameOf(e).toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, ""), n = (used.get(base) || 0) + 1; used.set(base, n);
       lines.push(`#define ${base}${n > 1 ? "_" + n : ""}_PIN ${p.replace(/^(D|GPIO)(\d+)$/i, "$2")}  // ${e ? e.label : ""}${w.from === "main" ? (w.toPin ? `, its ${w.toPin}` : "") : (w.fromPin ? `, its ${w.fromPin}` : "")}`); });
     return { file:"pins.h", text:lines, kind:"arduino", n:wires.length };
   }
-  const L = [`# ESPHome starter for ${title || "my box"}, from Maker Forge's wiring plan.`, "# Check every pin against your board before you flash it. Put your WiFi in secrets.yaml.", "",
+  const L = [`# ESPHome starter for ${title || "my box"}, from Leterlabs Studio's wiring plan.`, "# Check every pin against your board before you flash it. Put your WiFi in secrets.yaml.", "",
     "esphome:", `  name: ${slug}`, "", `${fam[1]}:`, `  board: ${fam[2]}`, ...(fam[1] === "esp32" ? ["  framework:", "    type: arduino"] : []), "",
     "logger:", "api:", "ota:", "  - platform: esphome", "wifi:", "  ssid: !secret wifi_ssid", "  password: !secret wifi_password", "  ap: {}", "captive_portal:", ""];
   const sec = { switch:[], binary_sensor:[], light:[], output:[], sensor:[], i2c:null, other:[] }, seen = new Map();
@@ -3868,7 +3872,7 @@ function boardFileParse(text){
   if (/\(kicad_pcb/.test(head)) return kicadParse(text);
   if (/<eagle[\s>]/.test(head)) return eagleParse(text);
   if (/^\s*\{/.test(head)) return easyedaParse(text);
-  return { ok:false, why:"That is not a board file Maker Forge reads: a KiCad .kicad_pcb, an Eagle .brd or an EasyEDA Standard .json." };
+  return { ok:false, why:"That is not a board file Leterlabs Studio reads: a KiCad .kicad_pcb, an Eagle .brd or an EasyEDA Standard .json." };
 }
 // the imported boards as boards (BOARDS, BOARD_PORTS), each number clamped: from a project as much as from a file
 function encSyncCustomBoards(E){
@@ -5394,7 +5398,7 @@ function encAssembly(){
 function encSplitReadme(){
   const S = state.base.type === "enclosure" && enclosureInfo && enclosureInfo.split;
   if (!S) return null;
-  return [`Maker Forge project box in parts: ${S.parts}`, "", S.join, "", ...S.plates.map(p => p.replace(/^Plate (\d+):/, "plates/plate-$1-*.3mf:")), "",
+  return [`Leterlabs Studio project box in parts: ${S.parts}`, "", S.join, "", ...S.plates.map(p => p.replace(/^Plate (\d+):/, "plates/plate-$1-*.3mf:")), "",
     "Print the box parts open side up and the lid parts outside face down, as they lie in the files.",
     "Heat inserts: press each in with a soldering iron at about 220 °C, flush with the face, before the parts go together."];
 }
@@ -9768,7 +9772,7 @@ function fixitFields(p){
   fitGapField(p);
 }
 
-/* ---------- 4d. signs (Session 38): solid, channel, halo, face, ledge frame and neon letters (LetterLabs) ----------
+/* ---------- 4d. signs (Session 38): solid, channel, halo, face, ledge frame and neon letters (Leterlabs) ----------
    Built lying on their backs, as they print. Letters are drawn on a canvas and traced like a name plate's; walls,
    ledges and grooves are bands of a distance field. The neon style follows the single-line stroke font.
    Every style keeps its cut outlines in info.cad so the same drawing can leave as SVG and DXF. */
@@ -10059,7 +10063,7 @@ const SIGN_STYLE_HELP = {
   channel: "Hollow channel letters with a back plate and a ledge. The diffuser faces print flat in white and drop in; the LED strip runs round the inside.",
   halo: "A closed face with returns and an open back. Mount it on standoffs or a raceway so the light spills onto the wall behind.",
   face: "Flat face panels only: print them thin, or cut them from acrylic with the SVG/DXF. Pair them with the Ledge frame style.",
-  frame: "The frame only: walls with an inner ledge, open at both sides. A face or back panel drops onto the ledge. The LetterLabs frame product.",
+  frame: "The frame only: walls with an inner ledge, open at both sides. A face or back panel drops onto the ledge. The Leterlabs frame product.",
   neon: "Two walls with a groove between them for silicone LED neon strip, on a board that follows the text."
 };
 function signStyleIcon(kind){
@@ -11042,7 +11046,7 @@ function modelThumb(w, h){
 }
 $("#vShot").onclick = ()=>{
   renderer.render(scene,camera);
-  renderer.domElement.toBlob(b => offerDownload("maker-forge.png", b), "image/png");
+  renderer.domElement.toBlob(b => offerDownload("leterlabs-studio.png", b), "image/png");
 };
 $("#explodeR").oninput = e => { viewOpts.explode = +e.target.value; refreshScene(); };
 function updateSection(){
@@ -13671,7 +13675,7 @@ function freshStyles(doc){
       f.setAttribute("href", href.replace(/\?.*$/, "") + "?v=" + encodeURIComponent(APP_VERSION.replace(/^v/, "")));
       f.onload = () => l.remove(); l.after(f); n++;
     }
-    if (n) console.warn(`Maker Forge: the styles in this browser were from ${got || "an older release"}, fetching ${APP_VERSION}'s`);
+    if (n) console.warn(`Leterlabs Studio: the styles in this browser were from ${got || "an older release"}, fetching ${APP_VERSION}'s`);
     return n;
   } catch (e) { return 0; }
 }
@@ -13893,7 +13897,7 @@ const OBJECT_GROUPS = [
 ];
 const START_CATS = [["all","All"],["workshop","From the workshop"],["names","Names and signs"],["picture","From a picture"],["decor","Gifts and décor"],
   ["electronics","Electronics"],["repair","Workshop and repair"],["hobby","Hobbies and outdoors"],["shapes","Basic shapes"]];
-// the owner's own projects, brought into Maker Forge (the owner, Session 90)
+// the owner's own projects, brought into Leterlabs Studio (the owner, Session 90)
 const WORKSHOP = { flower:1, birdhouse:1, nock:1, fume:1 };
 const NEW_OBJECTS = { flower:1, birdhouse:1, nock:1, fume:1 };
 const PRESET_CAT = { "Name keychain":"names", "Double-sided tag":"names", "Iron-on patch":"names", "Car badge":"names", "Business card":"names", "Light-up letters":"names",
@@ -19003,7 +19007,7 @@ function tabExport(p){
       let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch(e){}
       notify((copied ? "Link copied. " : "Select the link and copy it. ") + (pics ? `${pics} picture${pics === 1 ? " is" : "s are"} not in the link. ` : "") +
         (state.base.type === "stl" && stlData ? "The imported model is not in the link: send the model file too. " : "") +
-        (location.protocol === "file:" ? " It points to this file on your computer: it opens for others once Maker Forge is on a website." : ""));
+        (location.protocol === "file:" ? " It points to this file on your computer: it opens for others once Leterlabs Studio is on a website." : ""));
     }]]);
     g2.appendChild(out);
   });
@@ -19033,7 +19037,7 @@ function tabExport(p){
       <kbd>Delete</kbd> remove artwork · arrow keys nudge it by 0.5 mm, with <kbd>Shift</kbd> by 2 mm.<br><br>
       Click the model in the preview to place the selected artwork. Flat pieces print face down with no supports.
       Patches: TPU. Car badges: ASA or PETG. Keychains: PETG. Lithophanes: upright, 100% infill, LED light only.<br><br>
-      Maker Forge is open source under the MIT licence and runs entirely in your browser.`);
+      Leterlabs Studio is based on Maker Forge and open source under the MIT licence, and runs entirely in your browser.`);
   });
 }
 function tabPrintability(p){
@@ -19239,12 +19243,12 @@ $("#helpBtn").onclick = ()=>openModal("User manual", b => {
   b.querySelectorAll("a[data-anchor]").forEach(a => a.onclick = e => {
     e.preventDefault(); const t = b.querySelector("#m-" + CSS.escape(a.dataset.anchor)); if (t) t.scrollIntoView({ block:"start" }); });
 });
-$("#aboutBtn").onclick = ()=>openModal("About Maker Forge", b => {
-  b.insertAdjacentHTML("beforeend", `<p class="hint"><b>Maker Forge ${esc(APP_VERSION)}</b>: a companion for 3D printing, school projects and home repairs.
-    Turn names, photos, logos and measurements into multi-colour printable parts.</p>
+$("#aboutBtn").onclick = ()=>openModal("About Leterlabs Studio", b => {
+  b.insertAdjacentHTML("beforeend", `<p class="hint"><b>Leterlabs Studio ${esc(APP_VERSION)}</b>, by <b>Dwirafa Studio</b>: a browser studio for signs, letters and true-size cut files.
+    Design solid letters, front-lit channels, halo letters, acrylic faces and ledge frames, then print them or cut them.</p>
     <p class="hint">Everything runs in your browser. Nothing is uploaded; your pictures never leave this computer.</p>
-    <p class="hint">Open source under the MIT licence. Built with three.js, earcut and JSZip. Fonts from Fontsource, built in (SIL Open Font License and Apache 2.0).</p>
-    <p class="hint"><b>Earlier versions.</b> Every version of Maker Forge is on the <a href="https://github.com/Retr0Plus95/Maker-Forge/releases" target="_blank" rel="noopener">Releases page</a>, each with what changed in it. Download the file of the one you want and open it in your browser. Projects saved in one version open in later ones.</p>
+    <p class="hint">Open source under the MIT licence. Based on <b>Maker Forge</b> by Retr0Plus95, with three.js, earcut and JSZip. Fonts from Fontsource, built in (SIL Open Font License and Apache 2.0).</p>
+    <p class="hint"><b>Maker Forge versions.</b> The project this studio is based on keeps its releases on the <a href="https://github.com/Retr0Plus95/Maker-Forge/releases" target="_blank" rel="noopener">Maker Forge Releases page</a>, each with what changed in it. This copy keeps the same project format, so saved projects still open.</p>
     <p class="hint"><kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redo · <kbd>Ctrl</kbd>+<kbd>S</kbd> save ·
     <kbd>Delete</kbd> remove artwork · arrow keys nudge it · <kbd>Esc</kbd> closes dialogs</p>`);
 });
@@ -20107,7 +20111,7 @@ async function exportOutlineCAD(){
   const blob = await zip.generateAsync({ type:"blob", compression:"DEFLATE" });
   await offerDownload(modelName().replace(/\s+/g,"-").toLowerCase()+"-outline.zip", blob);
 }
-// signs (LetterLabs): the cut files, true size in millimetres. Each part keeps its own named layer, and the
+// signs (Leterlabs): the cut files, true size in millimetres. Each part keeps its own named layer, and the
 // parts are laid side by side with a 12 mm gap, so a laser or a CNC can be given one part at a time.
 function signCadPlaced(groups, gap){
   const M = 10, TOP = 18;
@@ -20151,7 +20155,7 @@ function signCadSVG(groups, title){
   }).join("\n  ");
   const labels = L.items.map(it => `<text x="${nf(it.x)}" y="${nf(L.H - 10 - it.h - 5)}" fill="${it.colour || "#000"}" font-family="sans-serif" font-size="4">${esc(it.label + " (" + it.name + ")")}</text>`).join("\n   ");
   return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + nf(L.W) + 'mm" height="' + nf(L.H) +
-    'mm" viewBox="0 0 ' + nf(L.W) + " " + nf(L.H) + '">\n <title>' + esc(title || "sign") + "</title>\n <desc>Maker Forge sign cut files, true size in millimetres, one named layer per part; switch LABELS off before cutting.</desc>\n  " +
+    'mm" viewBox="0 0 ' + nf(L.W) + " " + nf(L.H) + '">\n <title>' + esc(title || "sign") + "</title>\n <desc>Leterlabs Studio sign cut files, true size in millimetres, one named layer per part; switch LABELS off before cutting.</desc>\n  " +
     body + '\n  <g id="LABELS" data-layer="LABELS" stroke="none">\n   ' + labels + "\n  </g>\n</svg>\n";
 }
 function signCadDXF(groups){
@@ -20190,7 +20194,7 @@ async function exportSignCAD(kind){
   zip.file(name + ".dxf", signCadDXF(groups));
   for (const g of groups){ zip.file(`parts/${g.name}.svg`, signCadSVG([g], g.label)); zip.file(`parts/${g.name}.dxf`, signCadDXF([g])); }
   zip.file("README.txt", [
-    `Maker Forge: cut files for ${title}`,
+    `Leterlabs Studio: cut files for ${title}`,
     "True size in millimetres. Each part is on its own named layer, laid side by side with a 12 mm gap.",
     "", ...groups.map(g => `${g.name}: ${g.label}`), "",
     "SVG: Inkscape, LightBurn, laser cutters. DXF: Fusion, FreeCAD, LibreCAD, Onshape.",
@@ -20204,7 +20208,7 @@ function cardNfcText(title){
   const n = state.base.type === "card" && cardInfo && cardInfo.nfc;
   if (!n) return "";
   return [
-    `Maker Forge: the NFC tag in ${title}`, "",
+    `Leterlabs Studio: the NFC tag in ${title}`, "",
     `Pause before the layer at ${n.pause.z.toFixed(2)} mm (layer ${n.pause.layer}, at ${state.printer.layer} mm layers).`,
     `The pocket is then finished: ${n.rect ? `${n.size[0]} x ${n.size[1]} mm` : `${n.size[0]} mm across`}, ${(n.z1 - n.z0).toFixed(2)} mm deep.`,
     "Press the tag in flat (a sticker without its backing paper) and carry on: the next layer seals it in.",
@@ -20219,7 +20223,7 @@ function colourChangesText(title){
   const sw = lastChecks.swaps || [], pz = lastChecks.pauses;
   if (sw.length < 2) return "";
   return [
-    `Maker Forge: colour changes for ${title}`,
+    `Leterlabs Studio: colour changes for ${title}`,
     `Printer: ${state.printer.model}, one filament at a time, ${pz ? pz.h : state.printer.layer} mm layers.`, "",
     `Start with: ${state.slots[sw[0].slot].name} (${state.slots[sw[0].slot].hex})`,
     ...sw.slice(1).map(w => `Before the layer at ${w.z.toFixed(2)} mm (layer ${w.layer}): pause and load ${state.slots[w.slot].name} (${state.slots[w.slot].hex})`), "",
@@ -20288,7 +20292,7 @@ async function buildZip(parts, title, unjoined){
     zip.file("cad/outline.svg", C.outlineSVG(tracerInfo.polys, title));
     zip.file("cad/outline.dxf", C.outlineDXF(tracerInfo.polys));
   }
-  // signs (LetterLabs): the same cut outlines the panel shows, true size and on named layers
+  // signs (Leterlabs): the same cut outlines the panel shows, true size and on named layers
   if (state.base.type === "sign" && signInfo && signInfo.cad && signInfo.cad.length){
     zip.file("cad/letters.svg", signCadSVG(signInfo.cad, title));
     zip.file("cad/letters.dxf", signCadDXF(signInfo.cad));
@@ -20299,7 +20303,7 @@ async function buildZip(parts, title, unjoined){
   const nfcText = cardNfcText(title);
   if (nfcText) zip.file("nfc-tag.txt", nfcText);
   zip.file("README.txt", [
-    `Maker Forge export: ${title}`,
+    `Leterlabs Studio export: ${title}`,
     `Size: ${size.map(v=>v.toFixed(1)).join(" x ")} mm`,
     `Estimated material: ${lastChecks.totals.grams ? lastChecks.totals.grams.toFixed(1)+" g" : "n/a"}`,
     `Printer profile: ${state.printer.model}, ${state.printer.nozzle} mm nozzle, ${state.printer.layer} mm layers`, "",
@@ -20328,7 +20332,7 @@ async function buildZip(parts, title, unjoined){
       "  prints it without painting again. The OBJ groups faces by colour. The STL files have no colour."] : []), "",
     ...(unjoined ? ["", `Overlapping pieces are not joined in these files (${unjoined}). Slicers join them as they load.`]
       : ["", "Each colour is one solid: the pieces it was built from are joined, with nothing left inside the plastic."]),
-    "Flat pieces print face down, no supports. project.json reopens this design in Maker Forge."
+    "Flat pieces print face down, no supports. project.json reopens this design in Leterlabs Studio."
   ].join("\r\n"));
   return zip;
 }
@@ -20372,7 +20376,7 @@ async function exportBatch(text){
       const safe = n.replace(/[^\w -]+/g,"").trim().replace(/\s+/g,"-") || "name";
       zip.file(`${safe}.3mf`, await mf.generateAsync({ type:"uint8array", compression:"DEFLATE", compressionOptions:{level:6} }));
     }
-    zip.file("README.txt", `Maker Forge batch: ${names.length} name keychains.\r\nOpen each 3mf in PrusaSlicer or OrcaSlicer; filaments are already assigned.`);
+    zip.file("README.txt", `Leterlabs Studio batch: ${names.length} name keychains.\r\nOpen each 3mf in PrusaSlicer or OrcaSlicer; filaments are already assigned.`);
     const blob = await zip.generateAsync({ type:"blob", compression:"DEFLATE", compressionOptions:{level:6} });
     await offerDownload("name-keychains.zip", blob);
     notify(`Exported ${names.length} keychains.`);
@@ -20505,8 +20509,8 @@ function applyPreset(key){
 
 /* ---- easy reading: kept in this browser for every project, not in project files ---- */
 const PREFS_DEFAULT = { ui:1, contrast:"normal", font:"normal", motion:"auto", notice:1, speak:false, patterns:false, scheme:"forge", accent:"#1f6f8b", backdrop:"soft", tiles:"big", recent:[] };
-// colour schemes (Session 92): Maker Forge's own, the owner's website (forge.retr0plus.se), five more, and your own colour
-const SCHEMES = [["forge","Maker Forge","#1f6f8b"],["retro","Retr0+ (the website)","#a855f7"],["forest","Forest","#2e7d4f"],["sunset","Sunset","#b4501a"],
+// colour schemes (Session 92): Leterlabs Studio's own, the owner's website (forge.retr0plus.se), five more, and your own colour
+const SCHEMES = [["forge","Leterlabs","#1f6f8b"],["retro","Retr0+ (the website)","#a855f7"],["forest","Forest","#2e7d4f"],["sunset","Sunset","#b4501a"],
   ["rose","Rose","#a8325f"],["ocean","Ocean","#1f58b5"],["graphite","Graphite","#3d4550"],["custom","Your colour",null]];
 const BACKDROPS = [["soft","Soft light (as before)"],["dots","Perfboard dots (like the website)"],["grid","Grid"],["blueprint","Blueprint"],["plain","Plain"]];
 let prefs = Object.assign({}, PREFS_DEFAULT);
@@ -20696,7 +20700,7 @@ window.MakerForge = {
 
 (async function init(){
   applyTheme(); renderTab(); renderStarts(); makeBed();
-  logLine(`Maker Forge ${APP_VERSION} ready`);
+  logLine(`Leterlabs Studio ${APP_VERSION} ready`);
   let restored = false;
   try {
     const raw = localStorage.getItem("makerforge.project");
@@ -20721,7 +20725,7 @@ window.MakerForge = {
   if (window.PRCore) return makerForge();
   const fail = () => {
     const n = document.getElementById("notice");
-    if (n){ n.textContent = "Maker Forge could not start: this page's security settings block its geometry code. Download index.html from GitHub and open that instead."; n.classList.add("show"); }
+    if (n){ n.textContent = "Leterlabs Studio could not start: this page's security settings block its geometry code. Download index.html from GitHub and open that instead."; n.classList.add("show"); }
   };
   const fromText = () => {
     if (window.PRCore) return makerForge();

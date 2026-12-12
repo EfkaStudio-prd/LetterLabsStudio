@@ -1,6 +1,6 @@
-# Maker Forge user manual
+# Leterlabs Studio user manual
 
-Maker Forge turns names, photos, logos and measurements into multi-colour parts you can 3D print. It runs in your web browser, on your own computer: nothing is uploaded, and there is no account to make.
+Leterlabs Studio by Dwirafa Studio turns names, photos, logos and measurements into multi-colour parts you can 3D print. It runs in your web browser, on your own computer: nothing is uploaded, and there is no account to make. It is built on Maker Forge (MIT) and keeps its project format.
 
 This manual walks through the app from the first click to a finished print. The same text is inside the app: press **?** in the top bar.
 
@@ -39,7 +39,7 @@ The line along the bottom says what the app is doing. Click it to see a log of e
 
 ### On a phone or tablet
 
-Maker Forge works on phones and tablets too. On a narrower screen, or with bigger text from **Aa**, the layout changes to fit:
+Leterlabs Studio works on phones and tablets too. On a narrower screen, or with bigger text from **Aa**, the layout changes to fit:
 
 - **Start from** becomes a button in the top bar. It opens the quick starts and objects over the page, and closes once you have chosen one (or with **✕**).
 - The less-used buttons in the top bar (Redo, **Aa**, light or dark, Settings, the manual and About) move into the **⋯** menu.
@@ -94,7 +94,7 @@ While you have no pictures of your own, every button opens with a finished examp
 - The vase and the planet show off the **Paint** tab instead: their colours are painted on, and you can change or clear them there.
 - A phone case, the project boxes and a business card carry their picture on the side that prints on the bed, so they open **turned over** to show it. A phone case also turns over by itself whenever you put a picture in its back. The **⟳** button above the model turns it back, and the case stays that way until you open something else.
 
-All the example pictures were drawn for Maker Forge and are free to use, like the rest of the app.
+The example pictures come from Maker Forge and are free to use under the MIT licence, like the rest of the app.
 
 ### What each quick start makes
 
@@ -770,7 +770,7 @@ On a narrow screen the seven view buttons fold into one, **◱▾**, which opens
 
 The **Explode** slider pulls a model with several parts apart.
 
-The view is only drawn again when something changes, so an open Maker Forge left alone does not keep your computer's or phone's graphics busy. Clicking or brushing on a big model is quick however many triangles it has, and the printability check works in the background while you carry on.
+The view is only drawn again when something changes, so an open Leterlabs Studio left alone does not keep your computer's or phone's graphics busy. Clicking or brushing on a big model is quick however many triangles it has, and the printability check works in the background while you carry on.
 
 ## 9. Saving, opening and sharing
 
@@ -785,13 +785,13 @@ The view is only drawn again when something changes, so an open Maker Forge left
 New in 0.69. These stay in this browser, for every project.
 
 - **Match system, Light or Dark.**
-- **Colours:** Maker Forge's own teal, **Retr0+ (the website)**: the deep violet, purple and gold of forge.retr0plus.se, always dark,
+- **Colours:** Leterlabs Studio's own teal, **Retr0+ (the website)**: the deep violet, purple and gold of forge.retr0plus.se, always dark,
   with faint scanlines over the view. Or **Forest**, **Sunset**, **Rose**, **Ocean**, **Graphite**, or **Your colour** from a colour picker
   (the text on it turns dark or light to stay readable). The bed in the 3D view takes the colour too.
 - **Behind the model:** soft light (as before), **perfboard dots** (like the website), a **grid**, a **blueprint**, or plain.
 - **Big or small pictures** in Start from.
 
-![Maker Forge in the Retr0+ colours, with the perfboard behind the model](docs/images/look-retro.jpg)
+![Leterlabs Studio in the Retr0+ colours, with the perfboard behind the model](docs/images/look-retro.jpg)
 
 High contrast (Easy reading) works with every scheme; with Retr0+ it uses the website's own high-contrast colours.
 
@@ -850,7 +850,7 @@ On a Mac, use Cmd instead of Ctrl.
 
 **"Could not build the model" or "This artwork could not be laid on the model".** The message says what went wrong and where. Undo (Ctrl+Z) takes back the last change; artwork that cannot be laid on the model is left out until you move or remove it on the Art tab. If it keeps happening, a screenshot of the message helps the developers find it.
 
-**"Maker Forge could not start".** A website that serves Maker Forge with very strict security settings can block the part of the app that makes the shapes. Download `index.html` from GitHub (or a version from the Releases page) and open that file instead.
+**"Leterlabs Studio could not start".** A website that serves Leterlabs Studio with very strict security settings can block the part of the app that makes the shapes. Download `index.html` again from where you got it and open that file instead.
 
 **"This model has gaps in its surface, so it can't be cut".** Engraving, inlays and **Cut it flat** need a closed model. Until then the picture is shown raised. Repair the model and open it again: in Bambu Studio or OrcaSlicer, right-click it, choose **Fix model**, and export it as STL or 3MF.
 
@@ -868,9 +868,9 @@ On a Mac, use Cmd instead of Ctrl.
 
 ## 14. Privacy
 
-Maker Forge runs entirely on your computer. Your pictures, photos, models and projects are never uploaded. The page loads three code libraries from jsDelivr, a public service for open-source code, so that service sees the page was opened; the fonts are built in. The cutting tool (0.6 MB) downloads in the background after the first model is built, to join each colour's pieces into one solid; the AI figure finder downloads only when you ask for it. Both come from the same place as the page where it has its own copy (else from jsDelivr), are checked before they run, and run on your computer. There are no accounts, no tracking and no adverts. **AI help** is off unless you set it up: then the words you type for it go to Anthropic (with your own key) or to Ollama on your own computer (below).
+Leterlabs Studio runs entirely on your computer. Your pictures, photos, models and projects are never uploaded. The page loads three code libraries from jsDelivr, a public service for open-source code, so that service sees the page was opened; the fonts are built in. The cutting tool (0.6 MB) downloads in the background after the first model is built, to join each colour's pieces into one solid; the AI figure finder downloads only when you ask for it. Both come from the same place as the page where it has its own copy (else from jsDelivr), are checked before they run, and run on your computer. There are no accounts, no tracking and no adverts. **AI help** is off unless you set it up: then the words you type for it go to Anthropic (with your own key) or to Ollama on your own computer (below).
 
-Maker Forge is open source under the MIT licence.
+Leterlabs Studio is based on Maker Forge and open source under the MIT licence.
 
 ### AI help
 

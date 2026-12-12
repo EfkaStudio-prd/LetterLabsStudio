@@ -92,7 +92,7 @@ function insideMesh(s, p) {
   await build({ text: "hi?" });
   check(MF.parts.length === 0 || /capitals/.test(MF.sign.lines.join(" ")), "letters the single-line font doesn't have say so");
 
-  console.log("halo, face and frame letters (LetterLabs)");
+  console.log("halo, face and frame letters (Leterlabs)");
   for (const style of ["halo", "face", "frame"]){
     p = await build({ style, backing: "none", text: "AB", letterH: 60, depth: 20, mount: "none", holes: false });
     const want = { halo:["FACE", "WALLS"], face:["FACE"], frame:["FRAME", "WALL"] }[style];

@@ -2,7 +2,7 @@
   "name": "maker-forge",
   "version": "0.71.1",
   "private": true,
-  "description": "Free, open-source multi-colour (multi-color) 3D print designer that runs in the browser: name keychains, patches, phone cases, lithophanes, jigsaw puzzles, cookie cutters, lightboxes, project boxes and painted models, exported as 3MF for Bambu Studio, OrcaSlicer and PrusaSlicer. This package.json only lists the test dependencies.",
+  "description": "Leterlabs Studio by Dwirafa Studio: a browser-based letter and signage designer built on Maker Forge (MIT). Exports true-size SVG/DXF cut files and 3MF, STL and OBJ. This package.json only lists the test dependencies.",
   "keywords": [
     "3d-printing",
     "multicolor",

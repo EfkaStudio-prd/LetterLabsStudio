@@ -1,17 +1,17 @@
-# Maker Forge: free multi-colour 3D print designer in your browser
+# Leterlabs Studio by Dwirafa Studio
 
-**Turn names, photos and logos into multi-colour (multi-color) 3D prints.** Keychains and name tags, business cards with QR codes and NFC tags, iron-on patches, car badges, Christmas ornaments, phone cases, lithophanes and lithophane lamps, jigsaw puzzles, cookie cutters, lightboxes, circuit-board art, plastic canvas pixel art, bobble heads, project boxes and electronics enclosures, signs with lit or neon letters, 3D reliefs from photos (AI depth), gears, bolts and nuts, print-in-place hinges and snap-fits, replacement knobs and other fix-it parts, and more. Repair, simplify and paint any STL, OBJ, 3MF, GLB or glTF model in up to eight colours, and print models from AI 3D generators (Meshy, Tripo, Rodin) in their own colours. Export a **3MF ready for Bambu Studio, OrcaSlicer and PrusaSlicer**, with every colour already assigned for an AMS, MMU3, CFS or ACE, plus STL and OBJ files.
+**A single-file letter and signage studio, built on Maker Forge (MIT).** Design solid letters, front-lit channel signs, halo letters, acrylic faces and ledge frames, then export **true-size SVG and DXF** cut files for a laser or CNC, plus printable 3MF, STL and OBJ. The shared Maker Forge engine also makes keychains, business cards, patches, lithophanes, project boxes and more.
 
 Free and open source (MIT). One HTML file: no install, no account, no uploads. It runs on your own computer, tablet or phone, even offline.
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-2a9d8f)](LICENSE)
-[![Version 0.71.0](https://img.shields.io/badge/version-0.71.0-1f6f8b)](CHANGELOG.md)
+[![Version 0.71.1](https://img.shields.io/badge/version-0.71.1-1f6f8b)](CHANGELOG.md)
 [![Runs in the browser](https://img.shields.io/badge/runs%20in-your%20browser-e9c46a)](#get-started-in-a-minute)
-[![Exports 3MF, STL, OBJ](https://img.shields.io/badge/exports-3MF%20·%20STL%20·%20OBJ-d1495b)](#printers-and-slicers)
+[![Exports 3MF, STL, OBJ, SVG, DXF](https://img.shields.io/badge/exports-3MF%20·%20STL%20·%20OBJ%20·%20SVG%20·%20DXF-d1495b)](#printers-and-slicers)
 
 **[Get started](#get-started-in-a-minute)** · **[User manual](MANUAL.md)** · **[What's new](CHANGELOG.md)** · **[Examples](#what-you-can-make)** · **[FAQ](#questions)**
 
-![Maker Forge with the iron-on patch example: the settings on the left, the 3D preview in the middle and the Start from sidebar on the right](docs/manual/overview.jpg)
+![Leterlabs Studio with the iron-on patch example: the settings on the left, the 3D preview in the middle and the Start from sidebar on the right](docs/manual/overview.jpg)
 
 ---
 
@@ -52,7 +52,7 @@ Every button in the **Start from** sidebar opens with a finished example, so you
 
 ---
 
-## Why Maker Forge
+## Why Leterlabs Studio
 
 - **Multi-colour without painting in the slicer.** Every colour of your picture becomes its own part, assigned to its own filament, so the 3MF opens in Bambu Studio, OrcaSlicer or PrusaSlicer ready to print on an AMS, AMS lite, MMU3, CFS or ACE. One-colour printers get a list of the layers at which to pause and swap filament, painted colours included, and a `colour-changes.txt` that says how to add the pauses in each slicer.
 - **Printer-aware checks.** Choose your printer (39 models) and the app checks that the design fits the bed, uses no more colours than the printer loads, has no walls thinner than the nozzle and needs no surprise supports. It estimates grams, cost and time, including the filament flushed at every colour change.
@@ -85,7 +85,7 @@ Every button in the **Start from** sidebar opens with a finished example, so you
 | **Bird house**: a camera in the loft looking down at the nest, solar charged | **The flower lamp's power**: a battery, its charge board and a switch in the base |
 | ![The bird house put together, its loft from above with the camera, battery and motion sensor, and cut down the middle](docs/images/birdhouse.jpg) | ![Inside two flower lamp bases: two 18650 cells with the charge board at the wall, and a DS3218 servo with a DC jack](docs/images/flower-power.jpg) |
 | **Arrow nocks** (the owner's design): slip-over, tapered, push-in; a fit test numbered by engraving | **Colours**: Retr0+ (the website's purple board), five more, or your own |
-| ![Three arrow nocks on their shafts, and a fit test of five with engraved numbers](docs/images/arrow-nocks.jpg) | ![Maker Forge in the Retr0+ colours, with the perfboard behind the model](docs/images/look-retro.jpg) |
+| ![Three arrow nocks on their shafts, and a fit test of five with engraved numbers](docs/images/arrow-nocks.jpg) | ![Leterlabs Studio in the Retr0+ colours, with the perfboard behind the model](docs/images/look-retro.jpg) |
 | **From the workshop**: the owner's RGB lamp controller box and bench supply case, as quick starts | **Fume extractor**: the owner's Sir Sucks-a-Lot, one or two fans, a carbon filter, a display and a knob |
 | ![The owner's three boxes: the RGB lamp controller's box, and the bench supply's left and right halves with their lids](docs/images/workshop-boxes.jpg) | ![The fume extractor put together, orange with a white front panel, and its four parts laid out to print](docs/images/fume-extractor.jpg) |
 | **Phone case** with a picture inlaid in the back | **Paint** any model: a fade, stripes and bands |
@@ -157,7 +157,7 @@ The [user manual](MANUAL.md) walks through every tab, tool and setting, with pri
 
 ## Questions
 
-**Is it free?** Yes. Maker Forge is free and open source under the MIT licence, with no account and no paid tier.
+**Is it free?** Yes. Leterlabs Studio is free and open source under the MIT licence, with no account and no paid tier.
 
 **Do I need to install anything?** No. It is one HTML file that runs in your web browser, on Windows, macOS, Linux and ChromeOS, and on tablets and phones. It works offline once the page has loaded its three small code libraries.
 
@@ -177,13 +177,13 @@ The [user manual](MANUAL.md) walks through every tab, tool and setting, with pri
 
 **My printer only has one extruder.** Choose it on the Colours tab: the Export tab lists the layer heights at which to pause and swap filament.
 
-**Can I use the example pictures?** Yes. They were drawn for Maker Forge and are MIT licensed like the rest of the app.
+**Can I use the example pictures?** Yes. They come from Maker Forge and are MIT licensed like the rest of the app.
 
 ---
 
 ## For developers
 
-Maker Forge is plain JavaScript with no framework and no build toolchain beyond one small Python script.
+Leterlabs Studio is plain JavaScript with no framework and no build toolchain beyond one small Python script. It is a fork of Maker Forge (MIT), so the commands below use the upstream repository; this fork keeps the same layout.
 
 ```bash
 git clone https://github.com/Retr0Plus95/Maker-Forge.git
@@ -270,6 +270,6 @@ Everything runs locally; the threats worth defending are a hostile **project fil
 
 ## Licence
 
-MIT: see [LICENSE](LICENSE). The example pictures are part of the app and share its licence. The fonts in `fonts/`, also built into `index.html`, keep their own licences (SIL Open Font License 1.1, or Apache 2.0 for five of them): see [fonts/LICENSES.md](fonts/LICENSES.md). The AI figure finder's model in `models/` is U²-Net, and the copy of Manifold there (which engraves and cuts) is Manifold 3.5.4, both under the Apache License 2.0: see [models/LICENSE.md](models/LICENSE.md).
+MIT: see [LICENSE](LICENSE). Leterlabs Studio is a rebranded fork of Maker Forge; the original Maker Forge copyright and this fork's changes are both kept in the licence file. The example pictures are part of the app and share its licence. The fonts in `fonts/`, also built into `index.html`, keep their own licences (SIL Open Font License 1.1, or Apache 2.0 for five of them): see [fonts/LICENSES.md](fonts/LICENSES.md). The AI figure finder's model in `models/` is U²-Net, and the copy of Manifold there (which engraves and cuts) is Manifold 3.5.4, both under the Apache License 2.0: see [models/LICENSE.md](models/LICENSE.md).
 
 <sub>Keywords: multi-colour 3D printing, 3D printed business card, business card generator, QR code business card, NFC business card, vCard QR code, multi-color 3D print, multicolor, 3MF generator, image to STL, photo to STL, logo to 3D print, SVG to STL, keychain generator, name tag maker, sign maker, channel letters, LED sign, neon sign, house number, photo to relief, depth map, bas-relief, mesh repair, STL repair, fix STL, simplify mesh, decimate, gear generator, spur gear, bolt and nut, thread generator, metric thread, print-in-place hinge, snap fit, fit test, tolerance test, replacement knob, D shaft knob, shelf pin, battery cover, cable clip, spacer, leg cap, inline fuse holder, 5x20 fuse holder, fix-it parts, lithophane maker, lithophane lamp, jigsaw puzzle generator, cookie cutter generator, phone case generator, iPhone case STL, project box generator, electronics enclosure, split model for print bed, large enclosure in parts, ESP32-CAM case, PIR sensor case, DIN rail enclosure, SKÅDIS, pegboard, Raspberry Pi case, PCB art, lightbox, shadow box, plastic canvas, pixel art, bobble head, iron-on patch, car badge, Christmas ornament, color painting, GLB to 3MF, glTF to 3MF, GLB to STL, AI 3D model printing, Meshy, Tripo, Rodin, textured model to multi-colour, OBJ vertex colors, remove background, background remover, logo background removal, AI cut-out, wrap picture around cylinder, Bambu Lab AMS, AMS lite, Prusa MMU3, Creality CFS, Anycubic ACE, Bambu Studio, OrcaSlicer, PrusaSlicer, TPU, PETG, PLA, free, open source, browser-based, offline, no install, works on phone, mobile, tablet, iPad, Android.</sub>

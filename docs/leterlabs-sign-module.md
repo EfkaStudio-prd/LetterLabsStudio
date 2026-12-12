@@ -1,4 +1,4 @@
-# LetterLabs letter module (Maker Forge fork)
+# Leterlabs Studio by Dwirafa Studio — letter module
 
 Status: working draft on branch `letterlabs`, built with `python3 build.py`.
 
@@ -22,7 +22,7 @@ Status: working draft on branch `letterlabs`, built with `python3 build.py`.
 2. **Preview, mesh and cut files are separate products.** Three.js draws the preview;
    STL/3MF/OBJ carry the mesh; SVG/DXF carry the 2D contours. A nicer preview never
    changes an export.
-3. **No fake G-code.** Maker Forge has no slicer or CAM engine. The app reports an
+3. **No fake G-code.** Leterlabs Studio has no slicer or CAM engine. The app reports an
    estimated print time and material only. Real G-code needs a slicer/CAM step
    (for example the Kiri:Moto API) and is not part of this module.
 4. **Light by default.** No new runtime dependency. Fonts are embedded by

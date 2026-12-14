@@ -1,5 +1,5 @@
 {
-  "name": "maker-forge",
+  "name": "leterlabs-studio",
   "version": "0.71.1",
   "private": true,
   "description": "Leterlabs Studio by Dwirafa Studio: a browser-based letter and signage designer built on Maker Forge (MIT). Exports true-size SVG/DXF cut files and 3MF, STL and OBJ. This package.json only lists the test dependencies.",
@@ -40,13 +40,13 @@
     "background-removal",
     "vertex-colors"
   ],
-  "homepage": "https://github.com/Retr0Plus95/Maker-Forge#readme",
+  "homepage": "https://github.com/EfkaStudio-prd/LetterLabsStudio#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Retr0Plus95/Maker-Forge.git"
+    "url": "https://github.com/EfkaStudio-prd/LetterLabsStudio.git"
   },
   "bugs": {
-    "url": "https://github.com/Retr0Plus95/Maker-Forge/issues"
+    "url": "https://github.com/EfkaStudio-prd/LetterLabsStudio/issues"
   },
   "license": "MIT",
   "scripts": {

@@ -2,6 +2,11 @@
 
 Paste this into a new chat along with the repository files to continue.
 
+> **Fork note (Leterlabs Studio):** this file is the upstream Maker Forge history and architecture record,
+> kept intact as context for the engine this fork inherits. The app is presented as Leterlabs Studio by
+> Dwirafa Studio; Leterlabs-specific work is summarised in `CHANGELOG.md` (Unreleased) and
+> `docs/leterlabs-sign-module.md`.
+
 ## Project overview
 
 **Maker Forge** (v0.20.0) is a browser-based, MIT-licensed studio for multi-colour 3D printing: name keychains, photo-traced parts, jigsaw puzzles, lithophanes, lightboxes, bobble heads, circuit-board art and more. It runs entirely client-side with no build toolchain. Targets: GitHub, a personal website, and later a Linux desktop app (Electron or Tauri wrapper not started).

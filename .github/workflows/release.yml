@@ -1,7 +1,10 @@
 # Releases (Session 27): every version of the app as a file to download from the Releases page, so anyone can
 # pick an earlier one. After each merge to main, tools-release.js makes a release for each version on main that
 # has none yet (the first run also makes them for the versions before this workflow), with that version's
-# index.html attached as maker-forge-<version>.html. Run it by hand from the Actions tab ("Run workflow") too.
+# index.html attached as leterlabs-studio-<version>.html. Run it by hand from the Actions tab ("Run workflow") too.
+# NOTE (this fork): the workflow is still set to --backfill, which would try to release every upstream version too.
+# Before enabling Actions on the fork, bump the version in package.json for the first Leterlabs release and consider
+# dropping --backfill so only new versions are released.
 name: Releases
 
 on:

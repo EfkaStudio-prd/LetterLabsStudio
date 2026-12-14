@@ -1,7 +1,7 @@
 /* ---------- built-in examples (Session 19) ----------
    Every quick start and object opens with a finished example, so people can see what it makes before
    they add a picture of their own. The pictures are drawn here with the canvas, from code written for
-   Maker Forge (MIT, like the rest of the app): decals in a few flat colours that match the example's
+   the original studio (MIT, like the rest of the app): decals in a few flat colours that match the example's
    filaments exactly, so each colour becomes one clean part, and soft greys for the lithophanes, the
    tea light and the photo of a part. Each drawing works in its own size (w × h) and is scaled to the
    canvas, and never relies on clip(): what must stay inside a shape is cut free with destination-out. */

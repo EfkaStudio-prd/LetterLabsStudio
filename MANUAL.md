@@ -1,6 +1,6 @@
 # Leterlabs Studio user manual
 
-Leterlabs Studio by Dwirafa Studio turns names, photos, logos and measurements into multi-colour parts you can 3D print. It runs in your web browser, on your own computer: nothing is uploaded, and there is no account to make. It is built on Maker Forge (MIT) and keeps its project format.
+Leterlabs Studio by Dwirafa Studio turns names, photos, logos and measurements into multi-colour parts you can 3D print. It runs in your web browser, on your own computer: nothing is uploaded, and there is no account to make. It keeps the inherited project format, so projects saved by the original studio open here unchanged.
 
 This manual walks through the app from the first click to a finished print. The same text is inside the app: press **?** in the top bar.
 
@@ -94,7 +94,7 @@ While you have no pictures of your own, every button opens with a finished examp
 - The vase and the planet show off the **Paint** tab instead: their colours are painted on, and you can change or clear them there.
 - A phone case, the project boxes and a business card carry their picture on the side that prints on the bed, so they open **turned over** to show it. A phone case also turns over by itself whenever you put a picture in its back. The **⟳** button above the model turns it back, and the case stays that way until you open something else.
 
-The example pictures come from Maker Forge and are free to use under the MIT licence, like the rest of the app.
+The example pictures are free to use under the MIT licence, like the rest of the app.
 
 ### What each quick start makes
 
@@ -861,7 +861,7 @@ On a Mac, use Cmd instead of Ctrl.
 
 **"The AI figure finder could not be loaded".** It downloads once from the internet (about 19 MB). A website that blocks downloads from other sites needs its files in a `models` folder next to `index.html` (the file `models/LICENSE.md` on GitHub says which). Finding the figure by colour, and the downloaded `index.html`, work without that.
 
-**I want an earlier version.** Every version is on the [Releases page](https://github.com/Retr0Plus95/Maker-Forge/releases) (also linked from About, ⓘ). Download the file of the one you want and open it in your browser. Projects saved in one version open in later ones.
+**I want an earlier version.** Published versions of this studio are on the [Releases page](https://github.com/EfkaStudio-prd/LetterLabsStudio/releases) (also linked from About, ⓘ); until a version is published there, download the current `index.html` from the repository. Projects saved in one version open in later ones.
 
 **The app feels slow.** Since 0.59 the slow steps (measuring and tracing letters and outlines, a picture's colours, a relief's depth, a painted model's mesh) are kept, so a change that doesn't touch them, such as a plate's thickness or a sign's depth, takes about half the time it did, a relief's about a sixth. The first build of a new name or picture still takes as long. Since 0.60, while you drag a slider on a name plate, sign, business card or jigsaw, the model follows the slider as a rough preview (half the detail), and the exact model is built a moment after you let go; the checks and downloads always use the exact one. In Settings, lower **Maximum preview detail**. On the Paint tab, choose coarser **Paint detail**. Some websites do not let the app use a helper thread, so the printability check works on the page itself there and changes take a little longer than in the downloaded file.
 

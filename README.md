@@ -1,6 +1,6 @@
 # Leterlabs Studio by Dwirafa Studio
 
-**A single-file letter and signage studio, built on Maker Forge (MIT).** Design solid letters, front-lit channel signs, halo letters, side-lit and trimless shells, two-colour stacked letters, acrylic faces and ledge frames, then export **true-size SVG and DXF** cut files for a laser or CNC, plus printable 3MF, STL and OBJ. The shared Maker Forge engine also makes keychains, business cards, patches, lithophanes, project boxes and more.
+**A single-file letter and signage studio.** Design solid letters, front-lit channel signs, halo letters, side-lit and trimless shells, two-colour stacked letters, acrylic faces and ledge frames, then export **true-size SVG and DXF** cut files for a laser or CNC, plus printable 3MF, STL and OBJ. The shared engine also makes keychains, business cards, patches, lithophanes, project boxes and more.
 
 Free and open source (MIT). One HTML file: no install, no account, no uploads. It runs on your own computer, tablet or phone, even offline.
 
@@ -172,7 +172,7 @@ More pictures of the painter, phone cases, project boxes and printers are in [Wh
 
 ## Get started in a minute
 
-1. **Get the app.** Download [`index.html`](index.html) (on GitHub: open it, then **Download raw file**), or clone this repository. Open it in Chrome, Edge, Firefox or Safari. That is the whole install. Earlier Maker Forge versions are on the [upstream Releases page](https://github.com/Retr0Plus95/Maker-Forge/releases); this fork's own releases, when published, will be on this repository's Releases page.
+1. **Get the app.** Download [`index.html`](index.html) (on GitHub: open it, then **Download raw file**), or clone this repository. Open it in Chrome, Edge, Firefox or Safari. That is the whole install. Versions published from this repository will be on its [Releases page](https://github.com/EfkaStudio-prd/LetterLabsStudio/releases); until then, the current build is the `index.html` in this repository.
 2. **Pick something** under **Start from**: a keychain, a business card, a patch, a puzzle, a phone case. A finished example appears.
 3. **Add your picture** on the **Art** tab. It takes the example's place.
 4. **Choose your printer** and set your filament colours on the **Colours** tab.

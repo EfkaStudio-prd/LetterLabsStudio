@@ -1,7 +1,10 @@
-# Maker Forge
+# Leterlabs Studio
 
-Browser-based, MIT-licensed studio for multi-colour 3D printing (keychains, name plates, photo tracing,
-jigsaw puzzles, lithophanes, enclosures, and more). Runs entirely client-side as one HTML file.
+Leterlabs Studio by Dwirafa Studio: a rebranded fork of Maker Forge (MIT). Browser-based studio for
+multi-colour 3D printing and letter/signage work (keychains, name plates, signs with true-size SVG/DXF,
+photo tracing, jigsaw puzzles, lithophanes, enclosures, and more). Runs entirely client-side as one HTML file.
+The inherited project format and internal names (`MakerForge`, the `"Maker Forge"` project key, `makerforge.*`
+storage keys) are kept compatible on purpose — see README.md.
 
 **Full history, architecture notes, known bugs and the roadmap are in `HANDOFF.md`.** Read its
 "Project overview", "Unfinished", "Known bugs and issues" and "Suggested plan" sections before starting
@@ -24,7 +27,7 @@ new work, and read the relevant "Session N" section before touching that feature
   `tools-partshot.js` renders chosen parts alone for the manual's pictures, `tools-boxdrag-check.js` drags a box's board with the real mouse.
 - `.github/workflows/after-squash.yml` – after each squash merge, brings the open pull requests built on it up to date.
 - `.github/workflows/release.yml` + `tools-release.js` – after each merge to `main`, every version on `main` without a
-  GitHub Release gets one, with its `index.html` as `maker-forge-<version>.html` (`npm run release:dry` to preview).
+  GitHub Release gets one, with its `index.html` as `leterlabs-studio-<version>.html` (`npm run release:dry` to preview).
   So a release needs no more than the version bump in `package.json` and its CHANGELOG.md section.
 
 ## Setup

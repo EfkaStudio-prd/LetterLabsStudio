@@ -1,6 +1,6 @@
-# What's new in Maker Forge
+# What's new in Leterlabs Studio
 
-Every release of Maker Forge, newest first. The [README](README.md) describes the app as it is now, and the
+Every release, newest first. Entries below the Leterlabs fork entries are the upstream Maker Forge release history, kept as the record of the engine this studio inherits. The [README](README.md) describes the app as it is now, and the
 [user manual](MANUAL.md) explains how to use it. Developer notes for each release are in [HANDOFF.md](HANDOFF.md).
 
 ## Unreleased — Leterlabs Studio (this fork)

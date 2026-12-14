@@ -1,6 +1,6 @@
 // Releases (Session 27): every version of the app as a file to download, so anyone can pick an earlier one.
 // Each version's last commit on main gets a GitHub Release, tagged v<version>, with that commit's index.html
-// attached as maker-forge-<version>.html and its CHANGELOG.md section as the notes. Run by
+// attached as leterlabs-studio-<version>.html and its CHANGELOG.md section as the notes. Run by
 // .github/workflows/release.yml after each merge to main; --backfill also releases earlier versions with none.
 //   node tools-release.js [--backfill] [--dry-run]      (needs the gh command and GH_TOKEN, except --dry-run)
 "use strict";
@@ -29,7 +29,7 @@ function notesFor(v, commit) {
   const re = new RegExp(`^## (?:${names.join("|")})(?![\\d.])[^\\n]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "m");
   const m = re.exec(tryGit("show", `${commit}:CHANGELOG.md`) || "") || re.exec(tryGit("show", `${ref}:CHANGELOG.md`) || "");
   const body = m ? m[1].trim() : "See CHANGELOG.md.";
-  return `${body}\n\n**To use this version:** download \`maker-forge-${v}.html\` below and open it in your browser. ` +
+  return `${body}\n\n**To use this version:** download \`leterlabs-studio-${v}.html\` below and open it in your browser. ` +
     `Projects saved in one version open in later ones.`;
 }
 const released = () => {
@@ -44,11 +44,11 @@ const have = released(), todo = (backfill ? all : all.slice(0, 1)).filter(r => !
 console.log(`${all.length} versions on ${ref} (${all.map(r => r.version).join(", ")}); to release: ${todo.map(r => r.version).join(", ") || "none"}`);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "release-"));
 for (const r of todo.slice().reverse()) {                    // oldest first, so the newest ends up "latest"
-  const file = path.join(dir, `maker-forge-${r.version}.html`), notes = path.join(dir, `notes-${r.version}.md`);
+  const file = path.join(dir, `leterlabs-studio-${r.version}.html`), notes = path.join(dir, `notes-${r.version}.md`);
   fs.writeFileSync(file, execFileSync("git", ["show", `${r.commit}:index.html`], { maxBuffer: 256 << 20 }));
   fs.writeFileSync(notes, notesFor(r.version, r.commit));
   const latest = r === all[0];
-  const cmd = ["release", "create", "v" + r.version, file, "--target", r.commit, "--title", `Maker Forge ${r.version} (${r.date})`, "--notes-file", notes, `--latest=${latest}`];
+  const cmd = ["release", "create", "v" + r.version, file, "--target", r.commit, "--title", `Leterlabs Studio ${r.version} (${r.date})`, "--notes-file", notes, `--latest=${latest}`];
   if (dry) { console.log(`would run: gh ${cmd.map(a => /\s/.test(a) ? JSON.stringify(a) : a).join(" ")}\n${fs.readFileSync(notes, "utf8").split("\n").slice(0, 3).map(l => "    " + l.slice(0, 120)).join("\n")}`); continue; }
   execFileSync("gh", cmd, { stdio: "inherit" });
   console.log(`released ${r.version}`);

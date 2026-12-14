@@ -377,7 +377,7 @@
     }
     const mats = slots.map((s, i) => '<base name="' + esc(s.name || "Filament " + (i + 1)) + '" displaycolor="' + s.hex.toUpperCase() + 'FF"/>').join("");
     const model = '<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:slic3rpe="http://schemas.slic3r.org/3mf/2017/06">\n' +
-      '<metadata name="slic3rpe:Version3mf">1</metadata><metadata name="Title">' + esc(title) + '</metadata><metadata name="Application">Maker Forge</metadata>\n' +
+      '<metadata name="slic3rpe:Version3mf">1</metadata><metadata name="Title">' + esc(title) + '</metadata><metadata name="Application">Leterlabs Studio</metadata>\n' +
       '<resources><basematerials id="1">' + mats + '</basematerials>\n<object id="2" name="' + esc(title) + '" type="model" pid="1" pindex="0"><mesh><vertices>\n' +
       V.join("\n") + '\n</vertices><triangles>\n' + Tr.join("\n") + '\n</triangles></mesh></object></resources>\n<build><item objectid="2"/></build>\n</model>';
     const config = '<?xml version="1.0" encoding="utf-8"?>\n<config>\n <object id="2" instances_count="1">\n  <metadata type="object" key="name" value="' + esc(title) + '"/>\n' +
@@ -410,7 +410,7 @@
     }
     const comps = ids.map(i => '<component objectid="' + i + '" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>').join("");
     const model = '<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">\n' +
-      '<metadata name="Application">Maker Forge</metadata><metadata name="Title">' + esc(title) + '</metadata>\n<resources>\n' +
+      '<metadata name="Application">Leterlabs Studio</metadata><metadata name="Title">' + esc(title) + '</metadata>\n<resources>\n' +
       objs.join("\n") + '\n<object id="' + ASSEMBLY + '" type="model"><components>' + comps + '</components></object>\n</resources>\n' +
       '<build><item objectid="' + ASSEMBLY + '" transform="1 0 0 0 1 0 0 0 1 0 0 0"/></build>\n</model>';
     const settings = '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n <object id="' + ASSEMBLY + '">\n  <metadata key="name" value="' + esc(title) + '"/>\n  <metadata key="extruder" value="1"/>\n' +
@@ -443,7 +443,7 @@
   }
 
   function makeOBJ(parts, slots) {
-    const L = ["# Maker Forge", "mtllib model.mtl"]; let base = 1;
+    const L = ["# Leterlabs Studio", "mtllib model.mtl"]; let base = 1;
     for (const p of parts) {
       L.push("o " + p.name.replace(/\s+/g, "_"));
       for (let i = 0; i < p.pos.length; i += 3) L.push("v " + f(p.pos[i]) + " " + f(p.pos[i + 1]) + " " + f(p.pos[i + 2]));
@@ -7805,7 +7805,7 @@
   function flowerSketch(s, P){
     const esp = s.board === "esp32devkit", touch = s.control === "touch";
     return [
-      "// Maker Forge: the blooming flower lamp. " + (touch ? "Touch the pad" : "Press the button") + ": the flower opens and the light fades in.",
+      "// Leterlabs Studio: the blooming flower lamp. " + (touch ? "Touch the pad" : "Press the button") + ": the flower opens and the light fades in.",
       "// Again: the light fades out and it closes. The servo is switched off at rest: the crank holds the flower by itself.",
       `// ${FLOWER_STYLES[s.style].label}, ${s.petals} petals, ${P.S.label}, NeoPixel ring of ${s.led}. Libraries: Adafruit NeoPixel` + (esp ? ", ESP32Servo." : ", Servo."),
       esp ? "#include <ESP32Servo.h>" : "#include <Servo.h>",
@@ -8126,7 +8126,7 @@
   }
   function birdSketch(P){
     return [
-      "// Maker Forge: the bird house camera (ESP32-CAM, AI-Thinker). It sleeps until the motion sensor sees the bird, then takes",
+      "// Leterlabs Studio: the bird house camera (ESP32-CAM, AI-Thinker). It sleeps until the motion sensor sees the bird, then takes",
       "// a few photos onto the microSD card and goes back to sleep. Board: \"AI Thinker ESP32-CAM\". Load it with a 5 V USB-to-serial",
       "// adapter, GPIO 0 to GND while it starts; then take that wire off.",
       "#include \"esp_camera.h\"",
@@ -8400,7 +8400,7 @@
     if (s.orientation !== "upright") notes.push("Tilted or on its side, it stands on a small edge: add a brim (Export tab, Brim width) so it stays put while it prints.");
     if (text && shrink < 0.999) notes.push(`The text is made ${Math.round(shrink * 100)}% of its size to fit the ${(P.labelZ1 - P.labelZ0).toFixed(1)} mm of side there is. Shorter text, or a longer nock, keeps it full size.`);
     const size = { across:+(2 * P.R).toFixed(2), long:+(P.L + (P.push ? s.pinLen : 0)).toFixed(1), grains:+(g * NOCK.grain).toFixed(1), grams:+g.toFixed(2) };
-    return { checks, ok:checks.every(q => q.ok), notes, size, warn:P.warn.slice(), credit:"The owner's own design (arrow_nock.scad), made in Maker Forge" };
+    return { checks, ok:checks.every(q => q.ok), notes, size, warn:P.warn.slice(), credit:"The owner's own design (arrow_nock.scad), made in Leterlabs Studio" };
   }
 
 
@@ -8659,7 +8659,7 @@
       bom.push([1, `board, ${s.boardW} × ${s.boardH} mm (a 7 × 9 cm perfboard is 70 × 90), and four M3 × 6 mm self-tapping screws`]);
     } else bom.push([1, "12 V supply or fan controller, its cable through the hole in the rear cap"]);
     if (s.feet === "none") bom.push([4, "rubber feet"]);
-    notes.push("The owner's own design, Sir Sucks-a-Lot (Retr0Plus95/Solder-Fume-Extractor), made in Maker Forge: their ATmega328P board, wiring and firmware are in that repository.");
+    notes.push("The owner's own design, Sir Sucks-a-Lot (Retr0Plus95/Solder-Fume-Extractor), made in Leterlabs Studio: their ATmega328P board, wiring and firmware are in that repository.");
     notes.push("It reduces the fumes you breathe; it is not a substitute for airing the room. Keep it close to the joint, and change the carbon pad when the smell comes through.");
     notes.push("Print the duct on its back with the panels and the tray flat, as they are laid out: no support. PLA is fine away from the iron; PETG takes the warmth better.");
     notes.push("The fans pull the air through: their arrow points to the rear cap. The tray's grid faces the fans, so the pad can't be sucked in.");

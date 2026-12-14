@@ -593,7 +593,11 @@ function pageCoverage() {
         ["sidelit", { text:"42", mount:"keyhole", holes:true }],
         ["trimless", { text:"42", mount:"keyhole", holes:true }],
         ["double", { text:"42", layerT:2.4, layerInset:1.2, mount:"none" }],
-        ["neon", { text:"PLAY", letterH:50, depth:10, backing:"outline" }]
+        ["neon", { text:"PLAY", letterH:50, depth:10, backing:"outline" }],
+        ["printedback", { text:"42", mount:"keyhole", holes:true, wallSlot:1, backSlot:3 }],
+        ["full3d", { text:"42", mount:"keyhole", holes:true, backSlot:3 }],
+        ["hollowback", { text:"42", mount:"none", holes:false }],
+        ["thinedge", { text:"42", mount:"screw", holes:false, wallSlot:1, back:3 }]
       ]){
         Object.assign(MF.state.base.sign, { style, text:"BAR", letterH:100, depth:25, backing:"none", mount:"keyhole" }, extra); MF.render(); MF.rebuild(false); await settle();
         await MF.printNow(); for (let i = 0; i < 300 && !MF.print; i++) await sleep(30);

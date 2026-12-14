@@ -46,11 +46,15 @@ function insideMesh(s, p) {
     ["neon", ["board", "outline"]],
     ["sidelit", ["none"]],
     ["trimless", ["none"]],
-    ["double", ["none"]]
+    ["double", ["none"]],
+    ["printedback", ["none", "board"]],
+    ["full3d", ["none"]],
+    ["hollowback", ["none"]],
+    ["thinedge", ["none"]]
   ];
   for (const [style, backings] of signCases) for (const backing of backings) {
     const p = await build({ style, backing, text: style === "neon" ? "HI" : "AB", letterH: 60, depth: style === "solid" ? 12 : style === "double" ? 12 : 20,
-      mount: style === "double" ? "none" : style === "channel" || style === "solid" && backing === "none" || style === "sidelit" || style === "trimless" ? "keyhole" : "screw", holes: true });
+      mount: style === "double" || style === "hollowback" ? "none" : style === "thinedge" ? "screw" : style === "channel" || style === "printedback" || style === "full3d" || style === "solid" && backing === "none" || style === "sidelit" || style === "trimless" ? "keyhole" : "screw", holes: true });
     if (!good(p) || !flags(p)) bad.push(`${style}/${backing}`);
   }
   check(!bad.length, "every style and backing is closed, outward-facing, without torn or flipped edges, and on the bed", bad.join(", "));
@@ -147,6 +151,45 @@ function insideMesh(s, p) {
   p = await build({ style: "double", backing: "none", text: "42", letterH: 100, depth: 16, layerT: 2.4, layerInset: 1.2, mount: "keyhole" });
   const dBase = 16 - 2.4;
   check(good(p) && /keyhole/.test(MF.sign.lines.join(" ")) && dBase >= 12, "double layer: keyhole pockets go in the base, hidden by the top", `${dBase.toFixed(1)} mm base`);
+
+  console.log("printed back, full 3D, hollow back and thin edge");
+  p = await build({ style: "printedback", backing: "none", text: "AB", letterH: 60, depth: 20, wall: 1.6, back: 2, diffuser: 1, diffuserSlot: 2, wallSlot: 1, backSlot: 3, mount: "keyhole", holes: true });
+  let pb2 = p.find(q => q.name === "Printed backs"), pr2 = p.find(q => q.name === "Returns"), pf2 = p.find(q => q.name === "Diffuser faces");
+  check(pb2 && pr2 && pf2 && pb2.slot === 3 && pr2.slot === 1 && pf2.slot === 2, "printed back: back, returns and faces in three filaments", p.map(q => `${q.name} [${q.slot}]`).join(", "));
+  const pbb = pb2 && C.solidBounds(pb2.solid);
+  check(pbb && near(pbb.mx[1], 2, 0.02), "printed back: the back part is 2 mm thick", pbb ? pbb.mx[1].toFixed(2) : "-");
+  check(["FACE", "WALLS", "BACK", "LEDGE"].every(n => MF.sign.cad.some(g => g.name === n)), "printed back keeps its cut layers");
+  check(/go through the printed back/.test(MF.sign.lines.join(" ")), "printed back explains the holes through its own back part");
+  const pbSup = await supportOf();
+  check(pbSup < 1, "printed back: the ledge slopes at 45° and the holes cut through the back: no support", pbSup.toFixed(1) + " mm²");
+
+  p = await build({ style: "full3d", backing: "none", text: "AB", letterH: 60, depth: 20, wall: 1.6, back: 2, diffuser: 1, diffuserSlot: 2, backSlot: 3, mount: "keyhole", holes: true });
+  let rf = p.find(q => q.name === "Return frames"), fc = p.find(q => q.name === "Diffuser faces"), bc = p.find(q => q.name === "Back caps");
+  check(rf && fc && bc && fc.slot === 2 && bc.slot === 3, "full 3D: return frame, diffuser face and back cap", p.map(q => `${q.name} [${q.slot}]`).join(", "));
+  const rfb = rf && C.solidBounds(rf.solid), bcb = bc && C.solidBounds(bc.solid);
+  check(rfb && near(rfb.mx[1] - rfb.mn[1], 22, 0.05), "full 3D: returns 22 mm tall (20 mm walls over the 2 mm back cap)", rfb ? (rfb.mx[1] - rfb.mn[1]).toFixed(2) + " mm" : "-");
+  check(bcb && near(bcb.mx[1], 2, 0.02), "full 3D: the back cap is 2 mm thick", bcb ? bcb.mx[1].toFixed(2) : "-");
+  check(["FACE", "WALLS", "BACK", "LEDGE"].every(n => MF.sign.cad.some(g => g.name === n)), "full 3D keeps its cut layers");
+  const f3Lines = MF.sign.lines.join(" ");
+  check(/fit inside/.test(f3Lines) && /face down/.test(f3Lines), "full 3D explains the caps fitting inside and printing face down");
+  const f3Sup = await supportOf();
+  check(f3Sup < 1, "full 3D: both ledges slope at 45°: no support", f3Sup.toFixed(1) + " mm²");
+
+  p = await build({ style: "hollowback", backing: "none", text: "AB", letterH: 60, depth: 20, wall: 1.6, diffuser: 1, diffuserSlot: 2, mount: "none", holes: false });
+  let hb = p.find(q => q.name === "Hollow-back letters"), hs = p.find(q => q.name === "Mount standoffs");
+  check(hb && hs && good(p), "hollow back: letters with an open back and printed standoffs", p.map(q => q.name).join(", "));
+  const hsb = hs && C.solidBounds(hs.solid);
+  check(hsb && near(hsb.mx[1], 6, 0.02), "hollow back: 6 mm standoffs", hsb ? hsb.mx[1].toFixed(2) : "-");
+  check(["FACE", "WALLS"].every(n => MF.sign.cad.some(g => g.name === n)), "hollow back keeps its cut layers");
+  check(/standoffs|raceway/.test(MF.sign.lines.join(" ")) && /LED strip/.test(MF.sign.lines.join(" ")), "hollow back explains the standoffs and the strip");
+
+  p = await build({ style: "thinedge", backing: "none", text: "AB", letterH: 60, depth: 20, wall: 1.6, back: 3, diffuser: 3, wallSlot: 1, mount: "screw", holes: false });
+  const ef = p.find(q => q.name === "Edge frame");
+  check(ef && good(p) && flags(p), "thin edge: the frame is the only printed part", p.map(q => q.name).join(", "));
+  const efb = ef && C.solidBounds(ef.solid);
+  check(efb && near(efb.mx[1] - efb.mn[1], 23, 0.05), "thin edge: the frame is 23 mm tall (20 mm walls over the 3 mm plywood line)", efb ? (efb.mx[1] - efb.mn[1]).toFixed(2) + " mm" : "-");
+  check(["FACE", "WALLS", "PLYBACK", "LEDGE"].every(n => MF.sign.cad.some(g => g.name === n)), "thin edge keeps acrylic, frame and plywood layers apart", MF.sign.cad.map(g => g.name).join(", "));
+  check(/PLYBACK/.test(MF.sign.lines.join(" ")) && /edge/.test(MF.sign.lines.join(" ")), "thin edge explains the plywood back and the lit edge");
 
   console.log("cut files, true size");
   p = await build({ style: "channel", backing: "none", text: "AB", letterH: 60, depth: 20, mount: "keyhole", holes: true });

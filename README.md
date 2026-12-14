@@ -25,7 +25,7 @@ The sign work lives on the Make → Sign page and is built around one rule: **th
 
 <sub>Design diagram — source: [docs/leterlabs-architecture.html](docs/leterlabs-architecture.html) · module notes: [docs/leterlabs-sign-module.md](docs/leterlabs-sign-module.md)</sub>
 
-**Nine letter styles**, each printing flat on its back and needing no supports:
+**Thirteen letter styles**, each printing flat on its back and needing no supports:
 
 | Style | Geometry | Parts (filaments) | Cut-file layers |
 | --- | --- | --- | --- |
@@ -38,6 +38,10 @@ The sign work lives on the Make → Sign page and is built around one rule: **th
 | **Side-lit** | Back plate + translucent returns; opaque cap overlaps the returns by 0.5 mm, leaving a lit border | Returns and backs + Face caps | `FACE`, `WALLS`, `BACK` |
 | **Trimless** | Back plate printed with the walls; full-size face sits flush, no ledge | Trimless bodies + Face caps | `FACE`, `WALLS`, `BACK` |
 | **Double layer** | Full base + inset top face, printed flat in two colours and glued | Base letters + Top letters | `BASE`, `TOP` |
+| **Printed back** | Channel letters with the back printed as its own part, holes straight through it; faces drop in | Printed backs + Returns + Diffuser faces | `FACE`, `WALLS`, `BACK`, `LEDGE` |
+| **Full 3D** | Returns frame the letter; diffuser face cap and back cap both fit **inside** on 45° ledges | Return frames + Diffuser faces + Back caps | `FACE`, `WALLS`, `BACK`, `LEDGE` |
+| **Hollow back** | Diffuser face on returns, back open for wiring; printed standoffs | Hollow-back letters + Mount standoffs | `FACE`, `WALLS` |
+| **Thin-edge** | Thin acrylic face in a printed frame, edge-lit; plywood back cut from the files | Edge frame (sheet and plywood cut from the files) | `FACE`, `WALLS`, `LEDGE`, `PLYBACK` |
 
 Side-lit and trimless mount through the back plate (keyholes or screw holes, heads inside the hollow letter) and can add a wire hole per letter; double layer keeps its keyhole/pin pockets in the base, hidden by the top. The panel works out the LED strip length for the lit styles. Every style also offers separate letters, a joining rail, or a board.
 
@@ -48,7 +52,7 @@ Side-lit and trimless mount through the back plate (keyholes or screw holes, hea
 
 Together with the original lettering fonts that makes 58 families in `FONTS` (plus Atkinson Hyperlegible for Easy reading), packed as 171 subset files. Licences per font: [fonts/LICENSES.md](fonts/LICENSES.md) — check them before commercial production runs.
 
-**Not yet ported:** the Akson3D-style catalogue (Printed back, Front-lit full 3D with caps inside, Hollow back, thin-edge acrylic with plywood back, Double LED, Two-tone front) is *not* in this build under those names; a few are close to Front-lit/Halo/Double layer, the rest are planned as new increments here, not copies.
+**Clean-room styles, not copies:** Printed back, Full 3D (caps inside), Hollow back and Thin-edge (acrylic + plywood) are built here from the behaviours a style catalogue like Akson3D advertises, with our own geometry, guidance and cut layers. **Double LED** and **Two-tone front** follow once their catalogue cards are known in full.
 
 ---
 

@@ -1174,7 +1174,7 @@ const DEFAULTS = () => ({
     fit:{ gap:storedFit("move", 0.25) },
     relief:{ source:"ai", shape:"rect", width:100, base:2, height:5, subject:true, boost:1, flatten:0.15, contrast:1, smooth:1, invert:false, cell:0.3, border:3, rim:0.6, hole:false, holeDia:4, colour:"one", stand:false },
     sign:{ style:"channel", text:"BAR", font:Math.max(0, FONTS.findIndex(f => f.n === "Anton")), letterH:100, depth:25, wall:1.6, back:2,
-      diffuser:1, diffuserSlot:0, wallSlot:0, strip:6, backing:"none", margin:10, mount:"keyhole", holes:true, stand:false,
+      diffuser:1, diffuserSlot:0, wallSlot:0, backSlot:0, strip:6, backing:"none", margin:10, mount:"keyhole", holes:true, stand:false,
       ledge:6, ledgeT:2, layerT:2.4, layerInset:1.2 },
     parts:{ kind:"servoMount", clearance:0.2, set:{} },          // the mechanical parts library (Session 82)
     flower:{ set:C.flower.clean({}), clearance:0.2, show:"lamp", bloom:0, petalSlot:1 },
@@ -9882,7 +9882,7 @@ async function buildSign(){
       for (let y=c.minY;y<=c.maxY;y++) for (let x=c.minX;x<=c.maxX;x++){ const k = y*W + x; if (lab[k] === c.id && sdf[k] > best2 && Math.hypot(x - bx, y - by) > far){ best2 = sdf[k]; bi2 = k; } }
       const at = k => ({ x:((k % W) - W/2)*mm, y:(H/2 - Math.floor(k/W))*mm });
       return { ...at(bi), r:best*mm, wire: bi2 >= 0 ? { ...at(bi2), r:best2*mm } : null }; });
-    const wireR = 2.5, litShell = S.style === "sidelit" || S.style === "trimless", sepMounts = S.backing === "none" && S.mount !== "none";
+    const wireR = 2.5, litShell = S.style === "sidelit" || S.style === "trimless" || S.style === "printedback" || S.style === "full3d", sepMounts = S.backing === "none" && S.mount !== "none";
     const wireHoles = (S.style === "channel" || litShell) && S.holes ? spots.map(p => sepMounts ? p.wire : p).filter(p => p && p.r > wireR + 1.2).map(p => fitCircle(wireR, 24).map(([u, v]) => [u + p.x, v + p.y])) : [];
     const backing = S.backing;
     let boardPolys = null;
@@ -9902,8 +9902,8 @@ async function buildSign(){
     // through the face; solid and double letters from their corners or backs; side-lit and trimless letters from
     // keyholes or screws through the back plate; a face or a frame is held by the wall it fits
     const doubleBase = Math.max(1.2, depth - clamp(S.layerT, 0.8, 20));
-    const mounts = S.style === "channel" || S.style === "solid" || S.style === "double"
-      ? signMounts(boardPolys || letterPolys, S, boardPolys ? clamp(S.margin, 2, 60) : 0, S.style === "double" ? doubleBase : back, S.style === "channel" || !boardPolys ? spots : null)
+    const mounts = S.style === "channel" || S.style === "printedback" || S.style === "solid" || S.style === "double"
+      ? signMounts(boardPolys || letterPolys, S, boardPolys ? clamp(S.margin, 2, 60) : 0, S.style === "double" ? doubleBase : back, S.style === "channel" || S.style === "printedback" || !boardPolys ? spots : null)
       : S.style === "halo" ? signMounts(letterPolys, S, 0, clamp(S.diffuser, 0.8, 6), spots)
       : litShell ? signMounts(letterPolys, S, 0, back, spots)
       : { holes:[], solid:null };
@@ -10034,6 +10034,123 @@ async function buildSign(){
       if (strip) say(`About ${(strip/10).toFixed(0)} cm of LED strip, stuck round the inside of the walls.`);
       if (S.holes) say("A hole in each back plate lets the LED wires out.");
       if (mounts.holes.length) say("The keyholes or screw holes go through the back plate; the screw heads sit inside the hollow letter.");
+    } else if (S.style === "printedback"){
+      // channel letters whose back is printed as its own part in its own filament: keyholes and wire
+      // holes go straight through it, the returns carry the face ledge, and the faces drop in from the front
+      const ledge = 1.6, dt = clamp(S.diffuser, 0.6, 3), backSlot = clamp(S.backSlot, 0, state.slots.length-1);
+      const wallPolys = trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm - s)));
+      const letterArea = areaOf(letterPolys);
+      const ledgeSteps = [1, 2, 3, 4].map(k => trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm + ledge*k/4 - s))))
+        .map(L => (!L.length || !L.some(p => p.holes.length) || areaOf(L) > letterArea*0.95) ? [] : L);
+      const backPolys = withHoles(boardPolys || letterPolys, [...wireHoles, ...mounts.holes]);
+      const backList = [fitEx(backPolys, 0, back)];
+      if (mounts.solid) backList.push(mounts.solid);
+      parts.push({ name:"Printed backs", slot:backSlot, solid:C.mergeSolids(backList) });
+      const retList = [fitEx(wallPolys, 0, depth)];
+      ledgeSteps.forEach((L, i) => { if (L.length) retList.push(fitEx(L, depth - dt - ledge + ledge*i/4 - 0.01, depth - dt - ledge + ledge*(i + 1)/4)); });
+      parts.push({ name:"Returns", slot:clamp(S.wallSlot, 0, state.slots.length-1), solid:C.mergeSolids(retList) });
+      const facePolys = trace(field(s => s - wall - g));
+      if (facePolys.length){
+        let mny = Infinity, mxy = -Infinity; (boardPolys || letterPolys).forEach(p => p.outer.forEach(([, y]) => { mny = Math.min(mny, y); mxy = Math.max(mxy, y); }));
+        let fy = Infinity, fY = -Infinity; facePolys.forEach(p => p.outer.forEach(([, y]) => { fy = Math.min(fy, y); fY = Math.max(fY, y); }));
+        const dy = mny - fY - 8;
+        parts.push({ name:"Diffuser faces", slot:diffuserSlot, solid:fitEx(facePolys.map(p => ({ outer:p.outer.map(([x, y]) => [x, y + dy]), holes:p.holes.map(L => L.map(([x, y]) => [x, y + dy])) })), 0, dt) });
+      }
+      const inner = trace(field(s => s - wall - 3));
+      strip = loopLength(inner);
+      info.letterArea = areaOf(letterPolys) / 1e6;
+      info.faceArea = areaOf(facePolys.length ? facePolys : letterPolys) / 1e6;
+      info.wallLength = loopLength(wallPolys) / 1000;
+      addCad("FACE", "Drop-in diffuser faces", facePolys, "#cfe3ff");
+      addCad("WALLS", "Returns and face ledge", wallPolys, "#ffb3c7");
+      addCad("BACK", "Printed back", backPolys, "#ffd9a6");
+      addCad("LEDGE", "Face ledge (widest step)", [...ledgeSteps].reverse().find(L => L && L.length) || [], "#b7e4c7");
+      say(`The back prints as its own part in ${state.slots[backSlot].name}, with the keyholes and wire holes straight through it. The returns carry the sloping ledge, so the face drops in from the front.`);
+      if (strip) say(`About ${(strip/10).toFixed(0)} cm of LED strip, stuck round the inside of the returns.`);
+      if (mounts.holes.length) say(S.mount === "keyhole" ? "Keyholes go through the printed back: the screw's head slides up inside the letter." : "Screw holes go through the printed back.");
+      if (facePolys.length) say(`The faces print flat in ${state.slots[diffuserSlot].name}, ${dt} mm thick, ${g.toFixed(2)} mm smaller all round (the fit gap). White or natural PETG lights up evenly.`);
+    } else if (S.style === "full3d"){
+      // returns frame the letter on every side: the diffuser face cap and the back cap both fit
+      // inside the returns on sloping ledges, so nothing covers the walls from outside
+      const ledge = 1.6, dt = clamp(S.diffuser, 0.6, 3), bkt = clamp(S.back, 0.8, 10), backSlot = clamp(S.backSlot, 0, state.slots.length-1);
+      const wallPolys = trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm - s)));
+      const letterArea = areaOf(letterPolys);
+      const ledgeSteps = [1, 2, 3, 4].map(k => trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm + ledge*k/4 - s))))
+        .map(L => (!L.length || !L.some(p => p.holes.length) || areaOf(L) > letterArea*0.95) ? [] : L);
+      const backLedge = [1, 2, 3, 4].map(k => trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm + ledge*k/4 - s))))
+        .map(L => (!L.length || !L.some(p => p.holes.length) || areaOf(L) > letterArea*0.95) ? [] : L);
+      const retList = [fitEx(wallPolys, 0, bkt + depth)];
+      backLedge.forEach((L, i) => { if (L.length) retList.push(fitEx(L, bkt + ledge*i/4 - 0.01, bkt + ledge*(i + 1)/4)); });
+      ledgeSteps.forEach((L, i) => { if (L.length) retList.push(fitEx(L, bkt + depth - dt - ledge + ledge*i/4 - 0.01, bkt + depth - dt - ledge + ledge*(i + 1)/4)); });
+      parts.push({ name:"Return frames", slot, solid:C.mergeSolids(retList) });
+      // both caps are the letter's inside, one fit gap smaller all round; the back cap carries the holes
+      const capPolys = trace(field(s => s - wall - g));
+      if (capPolys.length){
+        let mny = Infinity, mxy = -Infinity; letterPolys.forEach(p => p.outer.forEach(([, y]) => { mny = Math.min(mny, y); mxy = Math.max(mxy, y); }));
+        let fy = Infinity, fY = -Infinity; capPolys.forEach(p => p.outer.forEach(([, y]) => { fy = Math.min(fy, y); fY = Math.max(fY, y); }));
+        const dy = mny - fY - 8;
+        parts.push({ name:"Diffuser faces", slot:diffuserSlot, solid:fitEx(capPolys.map(p => ({ outer:p.outer.map(([x, y]) => [x, y + dy]), holes:p.holes.map(L => L.map(([x, y]) => [x, y + dy])) })), 0, dt) });
+      }
+      parts.push({ name:"Back caps", slot:backSlot, solid:fitEx(withHoles(capPolys, [...wireHoles, ...mounts.holes]), 0, bkt) });
+      const inner = trace(field(s => s - wall - 3));
+      strip = loopLength(inner);
+      info.letterArea = areaOf(letterPolys) / 1e6;
+      info.faceArea = areaOf(capPolys.length ? capPolys : letterPolys) / 1e6;
+      info.wallLength = loopLength(wallPolys) / 1000;
+      addCad("FACE", "Diffuser face cap (fits inside)", capPolys, "#cfe3ff");
+      addCad("WALLS", "Returns", wallPolys, "#ffb3c7");
+      addCad("BACK", "Back cap (fits inside)", withHoles(capPolys, [...wireHoles, ...mounts.holes]), "#ffd9a6");
+      addCad("LEDGE", "Face ledge (widest step)", [...ledgeSteps].reverse().find(L => L && L.length) || [], "#b7e4c7");
+      say(`Full 3D letters: ${depth} mm returns frame the letter, and both the ${dt} mm diffuser face cap and the ${bkt} mm back cap fit inside them, held by sloping ledges.`);
+      say(`Print the returns face down, then the caps flat. Glue the back cap in first, wire the strip round the inside, and drop the face in from the front.`);
+      if (strip) say(`About ${(strip/10).toFixed(0)} cm of LED strip, stuck round the inside of the returns.`);
+      if (mounts.holes.length) say(S.mount === "keyhole" ? "Keyholes go through the back cap: the screw's head slides up inside the letter." : "Screw holes go through the back cap.");
+    } else if (S.style === "hollowback"){
+      // a diffuser face on returns with the back left open: the strip lights the face from inside, and
+      // printed standoffs hold the sign off the wall so the wiring stays reachable
+      const ft = clamp(S.diffuser, 0.8, 6), soLen = clamp(S.ledge, 4, 30);
+      const wallPolys = trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm - s)));
+      parts.push({ name:"Hollow-back letters", slot, solid:C.mergeSolids([fitEx(letterPolys, 0, ft), fitEx(wallPolys, ft - 0.01, ft + depth)]) });
+      const stand = [{ outer: fitRound(8, 8, 4), holes: [] }];
+      parts.push({ name:"Mount standoffs", slot:clamp(S.wallSlot, 0, state.slots.length-1),
+        solid:C.mergeSolids([fitEx(stand, 0, soLen), fitEx(stand.map(p => ({ outer:p.outer.map(([x, y]) => [x + 14, y]), holes:[] })), 0, soLen)]) });
+      const inner = trace(field(s => s - wall - 1));
+      strip = loopLength(inner);
+      info.letterArea = areaOf(letterPolys) / 1e6;
+      info.wallLength = loopLength(wallPolys) / 1000;
+      addCad("FACE", "Hollow-back diffuser face", letterPolys, "#cfe3ff");
+      addCad("WALLS", "Hollow-back returns", wallPolys, "#ffb3c7");
+      say(`Hollow-back letters: a ${ft} mm diffuser face on ${depth} mm returns with the back left open. The strip faces the letter from inside, and the open back keeps the wiring reachable.`);
+      say(`Print the two ${soLen} mm standoffs standing up and glue them to the return rim, or hang the letters on a raceway.`);
+      if (strip) say(`About ${(strip/10).toFixed(0)} cm of LED strip round the inside of the returns.`);
+    } else if (S.style === "thinedge"){
+      // a thin acrylic face in a printed frame: the sheet drops in, only its glowing edge shows; the
+      // plywood back is cut from the SVG/DXF and screws to the frame from behind
+      const ft = clamp(S.diffuser, 0.8, 3), plyT = clamp(S.back, 0.8, 10), mg = clamp(S.margin, 2, 60);
+      const wallPolys = trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm - s)));
+      const letterArea = areaOf(letterPolys);
+      const ledge = 1.6, faceLedge = [1, 2, 3, 4].map(k => trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm + ledge*k/4 - s))))
+        .map(L => (!L.length || !L.some(p => p.holes.length) || areaOf(L) > letterArea*0.95) ? [] : L);
+      const lip = Math.min(4, wall*2), plyLip = [1, 2, 3, 4].map(k => trace(field(s => Math.min(s - 0.5*mm, wall + 0.5*mm + lip*k/4 - s))))
+        .map(L => (!L.length || !L.some(p => p.holes.length) || areaOf(L) > letterArea*0.95) ? [] : L);
+      const frameList = [fitEx(wallPolys, 0, plyT + depth)];
+      faceLedge.forEach((L, i) => { if (L.length) frameList.push(fitEx(L, plyT + depth - ft - ledge + ledge*i/4 - 0.01, plyT + depth - ft - ledge + ledge*(i + 1)/4)); });
+      plyLip.forEach((L, i) => { if (L.length) frameList.push(fitEx(L, plyT + lip*i/4 - 0.01, plyT + lip*(i + 1)/4)); });
+      parts.push({ name:"Edge frame", slot:clamp(S.wallSlot, 0, state.slots.length-1), solid:C.mergeSolids(frameList) });
+      const facePolys = trace(field(s => s - wall - g));
+      const plyBack = withHoles(trace(field(s => s + mg)), mounts.holes);
+      info.letterArea = areaOf(letterPolys) / 1e6;
+      info.faceArea = areaOf(facePolys.length ? facePolys : letterPolys) / 1e6;
+      info.frameArea = areaOf(plyBack) / 1e6;
+      info.wallLength = loopLength(wallPolys) / 1000;
+      addCad("FACE", "Acrylic face sheet", facePolys, "#cfe3ff");
+      addCad("WALLS", "Edge frame walls", wallPolys, "#ffb3c7");
+      addCad("LEDGE", "Face ledge (widest step)", [...faceLedge].reverse().find(L => L && L.length) || [], "#b7e4c7");
+      addCad("PLYBACK", "Plywood back panel", plyBack, "#ffd9a6");
+      strip = loopLength(trace(field(s => s - wall - 1)));
+      say(`An edge-lit sheet: the ${ft} mm acrylic face drops onto the ledge inside the frame, so only its glowing edge shows. Cut the sheet from 3 mm acrylic with the FACE layer.`);
+      say(`The ${plyT} mm plywood back (PLYBACK layer) sits behind the frame; drill 2 mm pilots in the frame where the screws land. The strip runs round inside the frame, lighting the sheet's edge.`);
+      if (mounts.holes.length) say("The screw holes are marked on the PLYBACK layer: drive the screws through the plywood into the frame.");
     } else {
       const list = [];
       if (boardPolys) list.push(fitEx(withHoles(boardPolys, mounts.holes), 0, back));
@@ -10074,7 +10191,9 @@ async function buildSign(){
 // thickest point (spots)
 // which mounts suit a sign: channel letters hang from inside a letter, solid letters on their own from a pocket in their
 // back, anything else from screw holes
-const signMountOptions = S => S.style === "channel" ? [["keyhole","Keyholes"],["screw","Screw holes"],["none","None"]]
+const signMountOptions = S => S.style === "channel" || S.style === "printedback" || S.style === "full3d" ? [["keyhole","Keyholes"],["screw","Screw holes"],["none","None"]]
+  : S.style === "hollowback" ? [["none","None"]]
+  : S.style === "thinedge" ? [["screw","Screw holes through the plywood"],["none","None"]]
   : S.style === "halo" ? [["screw","Screw holes"],["none","None"]]
   : S.style === "face" || S.style === "frame" ? [["none","None"]]
   : S.style === "sidelit" || S.style === "trimless" ? [["keyhole","Keyholes"],["screw","Screw holes"],["none","None"]]
@@ -10136,7 +10255,11 @@ const SIGN_STYLES = [
   ["neon", "Neon", "Groove for LED neon"],
   ["sidelit", "Side-lit", "Lit acrylic returns"],
   ["double", "Double layer", "Two colours, stacked"],
-  ["trimless", "Trimless", "Flush face, no ledge"]
+  ["trimless", "Trimless", "Flush face, no ledge"],
+  ["printedback", "Printed back", "Back printed in its own colour"],
+  ["full3d", "Full 3D", "Front and back caps inside"],
+  ["hollowback", "Hollow back", "Open back, printed standoffs"],
+  ["thinedge", "Thin-edge", "Acrylic face, plywood back"]
 ];
 const SIGN_STYLE_HELP = {
   solid: "Solid letters for a wall, a fence or a house number. Stretch them, paint them or print them in one colour.",
@@ -10147,7 +10270,11 @@ const SIGN_STYLE_HELP = {
   neon: "Two walls with a groove between them for silicone LED neon strip, on a board that follows the text.",
   sidelit: "An opaque face on translucent returns: the LED strip inside lights the sides. Print the returns in clear or frost, the face in the body colour, and glue the caps on after wiring.",
   double: "Two stacked layers in two colours: a full base and an inset top face. Print or cut both, then glue the top onto the base. The top can be a different filament.",
-  trimless: "A flush face with no ledge: the face cap sits on the walls over a back plate that is printed with them. Print the face in white or frost, the walls in the body colour, and glue the face on after wiring."
+  trimless: "A flush face with no ledge: the face cap sits on the walls over a back plate that is printed with them. Print the face in white or frost, the walls in the body colour, and glue the face on after wiring.",
+  printedback: "Channel letters with a back printed as its own part in its own filament: keyholes and wire holes go straight through it, and the diffuser faces drop in from the front.",
+  full3d: "Returns frame the letter on every side: both the diffuser face cap and the back cap fit inside the returns, held by sloping ledges. Print the returns face down, the caps flat.",
+  hollowback: "A diffuser face on returns with an open back: the strip lights the face from inside, and printed standoffs hold the sign off the wall so the wiring stays reachable.",
+  thinedge: "A thin acrylic face in a printed frame: only the glowing edge of the sheet shows. The plywood back is cut from the SVG/DXF and screws to the frame."
 };
 function signStyleIcon(kind){
   const A = "#e5484d", B = "#ffb3c7", C = "#8ecae6", D = "#ffd9a6";
@@ -10160,6 +10287,10 @@ function signStyleIcon(kind){
   if (kind === "sidelit") return s(`<rect x="7" y="24" width="50" height="4" fill="${A}"/><rect x="7" y="12" width="7" height="12" fill="${B}"/><rect x="50" y="12" width="7" height="12" fill="${B}"/><rect x="14" y="7" width="36" height="5" fill="${C}"/><path d="M4 15H1m59 0h3" stroke="${A}" stroke-width="2" stroke-linecap="round"/>`);
   if (kind === "double") return s(`<rect x="7" y="20" width="50" height="8" fill="${B}"/><rect x="13" y="10" width="38" height="10" fill="${D}"/><rect x="19" y="10" width="26" height="3" fill="${C}"/>`);
   if (kind === "trimless") return s(`<rect x="7" y="8" width="50" height="21" fill="${B}"/><rect x="7" y="8" width="50" height="5" fill="${C}"/><rect x="13" y="28" width="38" height="3" fill="${A}"/>`);
+  if (kind === "printedback") return s(`<rect x="10" y="26" width="44" height="5" fill="${D}"/><rect x="8" y="12" width="5" height="14" fill="${B}"/><rect x="51" y="12" width="5" height="14" fill="${B}"/><rect x="13" y="7" width="38" height="4" fill="${C}"/>`);
+  if (kind === "full3d") return s(`<rect x="8" y="9" width="48" height="20" fill="none" stroke="${B}" stroke-width="5"/><rect x="15" y="14" width="34" height="4" fill="${C}"/><rect x="15" y="21" width="34" height="4" fill="${D}"/>`);
+  if (kind === "hollowback") return s(`<rect x="10" y="7" width="44" height="20" fill="${C}"/><rect x="10" y="7" width="44" height="20" fill="none" stroke="${B}" stroke-width="4"/><path d="M14 30l-4 4M32 30v5M50 30l4 4" stroke="${A}" stroke-width="2" stroke-linecap="round"/>`);
+  if (kind === "thinedge") return s(`<rect x="12" y="12" width="40" height="4" fill="${C}"/><rect x="8" y="10" width="5" height="18" fill="${B}"/><rect x="51" y="10" width="5" height="18" fill="${B}"/><rect x="13" y="26" width="38" height="5" fill="${D}"/>`);
   return s(`<rect x="6" y="10" width="8" height="20" fill="${B}"/><rect x="50" y="10" width="8" height="20" fill="${B}"/><circle cx="32" cy="20" r="6" fill="${A}"/>`);
 }
 function signFields(p){
@@ -10173,8 +10304,9 @@ function signFields(p){
     b.innerHTML = `${signStyleIcon(k)}<b>${label}</b><span>${sub}</span>`;
     b.onclick = () => {
       S.style = k;
-      S.backing = k === "channel" || k === "solid" ? (S.backing === "board" || S.backing === "outline" || S.backing === "rail" ? S.backing : "none") : k === "neon" ? (S.backing === "outline" ? "outline" : "board") : "none";
+      S.backing = k === "channel" || k === "solid" || k === "printedback" ? (S.backing === "board" || S.backing === "outline" || S.backing === "rail" ? S.backing : "none") : k === "neon" ? (S.backing === "outline" ? "outline" : "board") : "none";
       if (k === "double" && S.depth < 4) S.depth = 4;
+      if (k === "thinedge" && S.depth < 8) S.depth = 8;
       const mo = signMountOptions(S); if (!mo.some(([x]) => x === S.mount)) S.mount = mo[0][0];
       renderTab(); baseChanged(); pushHistory();
     };
@@ -10188,18 +10320,25 @@ function signFields(p){
   let t0 = 0; w.querySelector("textarea").oninput = e => { S.text = e.target.value.slice(0, 200); clearTimeout(t0); t0 = setTimeout(()=>{ baseChanged(); pushHistory(); }, 400); };
   if (S.style !== "neon") fontField(p, ()=>S.font, v=>{ S.font = v; renderTab(); baseChanged(); }, String(S.text || "").split("\n")[0] || "42");
   numField(p,{ label:"Letter height (mm)", min:15,max:400,step:1, get:()=>S.letterH, set:v=>S.letterH=v, onChange:baseChanged });
-  if (S.style !== "face") numField(p,{ label: S.style === "solid" ? "Thickness (mm)" : S.style === "double" ? "Total thickness (mm)" : "Wall height (mm)", min: S.style === "double" ? 4 : 2, max:80,step:0.5, get:()=>S.depth, set:v=>S.depth=v, onChange:baseChanged });
-  if (S.style === "channel" || S.style === "halo" || S.style === "frame" || S.style === "neon" || S.style === "sidelit" || S.style === "trimless")
+  if (S.style !== "face") numField(p,{ label: S.style === "solid" ? "Thickness (mm)" : S.style === "double" ? "Total thickness (mm)" : S.style === "thinedge" ? "Frame depth (mm)" : "Wall height (mm)", min: S.style === "double" ? 4 : 2, max:80,step:0.5, get:()=>S.depth, set:v=>S.depth=v, onChange:baseChanged });
+  if (S.style === "channel" || S.style === "halo" || S.style === "frame" || S.style === "neon" || S.style === "sidelit" || S.style === "trimless" || S.style === "printedback" || S.style === "full3d" || S.style === "hollowback" || S.style === "thinedge")
     numField(p,{ label:"Wall thickness (mm)", min:0.8,max:6,step:0.1, get:()=>S.wall, set:v=>S.wall=v, onChange:baseChanged });
   if (S.style === "neon"){
     numField(p,{ label:"LED neon strip width (mm)", min:3,max:20,step:0.5, get:()=>S.strip, set:v=>S.strip=v, onChange:baseChanged, sub:()=>"Silicone LED neon is usually 6 or 8 mm wide." });
     slotField(p, "Wall filament", ()=>String(S.wallSlot), v=>{ S.wallSlot = +v; baseChanged(); });
   }
-  if (S.style === "channel" || S.style === "halo" || S.style === "face" || S.style === "sidelit" || S.style === "trimless"){
-    numField(p,{ label: S.style === "sidelit" ? "Face cap thickness (mm)" : "Face thickness (mm)", min:0.6,max: S.style === "face" ? 10 : 3, step:0.1, get:()=>S.diffuser, set:v=>S.diffuser=v, onChange:baseChanged, sub:()=>S.style === "face" ? "A thin printed face, or the acrylic you will cut." : "Thinner lets more light through; 1 mm in white is a good start." });
+  if (S.style === "channel" || S.style === "halo" || S.style === "face" || S.style === "sidelit" || S.style === "trimless" || S.style === "printedback" || S.style === "full3d" || S.style === "hollowback" || S.style === "thinedge"){
+    numField(p,{ label: S.style === "sidelit" ? "Face cap thickness (mm)" : S.style === "thinedge" ? "Acrylic thickness (mm)" : "Face thickness (mm)", min:0.6,max: S.style === "face" ? 10 : 3, step:0.1, get:()=>S.diffuser, set:v=>S.diffuser=v, onChange:baseChanged, sub:()=>S.style === "face" ? "A thin printed face, or the acrylic you will cut." : S.style === "thinedge" ? "3 mm acrylic is typical; the sheet is cut from the SVG/DXF." : "Thinner lets more light through; 1 mm in white is a good start." });
     if (S.style === "sidelit") slotField(p, "Returns filament", ()=>String(S.wallSlot), v=>{ S.wallSlot = +v; baseChanged(); });
+    else if (S.style === "thinedge") slotField(p, "Frame filament", ()=>String(S.wallSlot), v=>{ S.wallSlot = +v; baseChanged(); });
     else slotField(p, "Face filament", ()=>String(S.diffuserSlot), v=>{ S.diffuserSlot = +v; baseChanged(); });
   }
+  if (S.style === "printedback" || S.style === "full3d"){
+    numField(p,{ label:"Back thickness (mm)", min:0.8,max:10,step:0.1, get:()=>S.back, set:v=>S.back=v, onChange:baseChanged });
+    slotField(p, "Back filament", ()=>String(S.backSlot), v=>{ S.backSlot = +v; baseChanged(); });
+  }
+  if (S.style === "hollowback")
+    numField(p,{ label:"Standoff length (mm)", min:4,max:30,step:1, get:()=>S.ledge, set:v=>S.ledge=v, onChange:baseChanged, sub:()=>"How far the printed standoffs hold the sign off the wall." });
   if (S.style === "double"){
     numField(p,{ label:"Top layer thickness (mm)", min:0.8,max:20,step:0.1, get:()=>S.layerT, set:v=>S.layerT=v, onChange:baseChanged, sub:()=>"The inset face; the rest of the total thickness is the base." });
     numField(p,{ label:"Top layer inset (mm)", min:0,max:20,step:0.1, get:()=>S.layerInset, set:v=>S.layerInset=v, onChange:baseChanged, sub:()=>"How far the top layer is inset from the base outline." });
@@ -10212,16 +10351,16 @@ function signFields(p){
   }
   group(p, "Back and mounting", g2 => {
     const opts = S.style === "neon" ? [["board","Board"],["outline","Board round the text"]]
-      : S.style === "channel" || S.style === "solid" ? [["none","Separate letters"],["rail","Joined by a rail"],["board","On a board"],["outline","Board round the text"]]
+      : S.style === "channel" || S.style === "solid" || S.style === "printedback" ? [["none","Separate letters"],["rail","Joined by a rail"],["board","On a board"],["outline","Board round the text"]]
       : [["none","Separate letters"]];
     if (opts.length > 1) selField(g2, "Backing", opts, ()=>S.backing, v=>{ S.backing = v; renderTab(); baseChanged(); });
     else S.backing = "none";
     if (S.backing !== "none" && S.backing !== "rail") numField(g2,{ label:"Board margin (mm)", min:2,max:60,step:1, get:()=>S.margin, set:v=>S.margin=v, onChange:baseChanged });
-    if (S.style === "channel" || S.style === "solid" || S.style === "sidelit" || S.style === "trimless") numField(g2,{ label:"Back thickness (mm)", min:0.8,max:10,step:0.1, get:()=>S.back, set:v=>S.back=v, onChange:baseChanged });
+    if (S.style === "channel" || S.style === "solid" || S.style === "sidelit" || S.style === "trimless" || S.style === "printedback" || S.style === "full3d") numField(g2,{ label:"Back thickness (mm)", min:0.8,max:10,step:0.1, get:()=>S.back, set:v=>S.back=v, onChange:baseChanged });
     const mopts = signMountOptions(S);
     if (!mopts.some(([k]) => k === S.mount)) S.mount = mopts[0][0];
     if (mopts.length > 1) selField(g2, "Mounts", mopts, ()=>S.mount, v=>{ S.mount = v; renderTab(); baseChanged(); });
-    if (S.style === "channel" || S.style === "neon" || S.style === "sidelit" || S.style === "trimless") checkField(g2, S.style === "neon" ? "Holes for the strip to pass to the back" : "A hole in each letter for the wires", ()=>S.holes, v=>{ S.holes = v; baseChanged(); });
+    if (S.style === "channel" || S.style === "neon" || S.style === "sidelit" || S.style === "trimless" || S.style === "printedback" || S.style === "full3d") checkField(g2, S.style === "neon" ? "Holes for the strip to pass to the back" : "A hole in each letter for the wires", ()=>S.holes, v=>{ S.holes = v; baseChanged(); });
     if (S.backing !== "none") checkField(g2, "A stand for a desk or a shelf", ()=>S.stand === true, v=>{ S.stand = v; baseChanged(); });
   }, true);
   const inf = document.createElement("div"); inf.className = "field full";
@@ -19604,7 +19743,7 @@ const LIMITS_AT = { "sym.size":[0.4,3], "pic.size":[0.4,3], "outline.width":[0.2
   "clip.cable":[1,40], "clip.count":[1,8], "clip.width":[4,40], "clip.screw":[1.5,8], "spacer.od":[3,120], "spacer.id":[0,110], "spacer.h":[0.4,100], "fit.gap":[0,1],
   "fuse.dia":[2,12], "fuse.len":[10,60], "fuse.wire":[1,6], "fuse.coil":[0.4,3], "fuse.od":[10,60],
   "sign.letterH":[15,400], "sign.depth":[2,80], "sign.wall":[0.8,6], "sign.back":[0.8,10], "sign.diffuser":[0.6,3], "sign.strip":[3,20], "sign.margin":[2,60],
-  "sign.ledge":[1,20], "sign.ledgeT":[0.8,6], "sign.layerT":[0.8,20], "sign.layerInset":[0,20],
+  "sign.ledge":[1,20], "sign.ledgeT":[0.8,6], "sign.layerT":[0.8,20], "sign.layerInset":[0,20], "sign.backSlot":[0,7],
   "relief.width":[20,300], "relief.base":[0.6,20], "relief.height":[0.3,40], "relief.flatten":[0,0.9], "relief.contrast":[0.3,3], "relief.smooth":[0,6], "relief.cell":[0.15,1.5],
   "tracer.edgeSize":[0.2,5], "tracer.edgeBottom":[0,1], "relief.border":[0,20], "relief.rim":[0,1.5], "relief.holeDia":[2,12], "relief.boost":[0,2],
   // Session 78, found by fuzzing project files: these were held only at ±100 000 (a circuit board's border of 100 000 mm
@@ -20036,7 +20175,7 @@ function sanitizeProject(data){
     } else if ("relief" in st.base) delete st.base.relief;
     if (st.base.sign && typeof st.base.sign === "object" && !Array.isArray(st.base.sign)){
       const sg = st.base.sign = Object.assign(DEFAULTS().base.sign, st.base.sign);
-      sg.style = pick(sg.style, ["solid","channel","halo","face","frame","neon","sidelit","double","trimless"], "channel"); sg.backing = pick(sg.backing, ["none","rail","board","outline"], "none");
+      sg.style = pick(sg.style, ["solid","channel","halo","face","frame","neon","sidelit","double","trimless","printedback","full3d","hollowback","thinedge"], "channel"); sg.backing = pick(sg.backing, ["none","rail","board","outline"], "none");
       sg.mount = pick(sg.mount, ["keyhole","screw","pins","none"], "keyhole"); sg.holes = sg.holes === true; sg.stand = sg.stand === true; sg.text = cleanStr(sg.text, 200, "");
       for (const f of ["font","diffuserSlot","wallSlot"]) sg[f] = Math.max(0, Math.min(f === "font" ? FONTS.length-1 : 7, Math.round(+sg[f] || 0)));
       for (const [f, dv] of Object.entries(D0.sign)) if (typeof dv === "number" && !isFinite(+sg[f])) sg[f] = dv; else if (typeof dv === "number") sg[f] = +sg[f];

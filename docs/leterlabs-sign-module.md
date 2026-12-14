@@ -4,9 +4,11 @@ Status: shipped in this fork ([EfkaStudio-prd/LetterLabsStudio](https://github.c
 
 ## What it adds
 
-- Nine letter styles on the Make → Sign page: solid, front-lit channel, halo (back-lit,
-  open back), flat face panel, ledge frame, neon groove, side-lit, double layer and
-  trimless.
+- Thirteen letter styles on the Make → Sign page: solid, front-lit channel, halo (back-lit,
+  open back), flat face panel, ledge frame, neon groove, side-lit, double layer, trimless,
+  printed back (its own printed part), full 3D (face and back caps inside the returns),
+  hollow back (open back, printed standoffs) and thin-edge (acrylic face in a printed
+  frame, plywood back from the cut files).
 - Side-lit and trimless are closed shells: a back plate with the keyholes or wire holes,
   walls, and a separate face cap. Side-lit leaves a lit border round an opaque cap;
   trimless covers the walls for a flush face.
@@ -19,7 +21,7 @@ Status: shipped in this fork ([EfkaStudio-prd/LetterLabsStudio](https://github.c
   Rammetto One, Shrikhand, Saira Stencil One, Teko 700, Passion One 700,
   Chakra Petch 700, Rajdhani 700 and Rye.
 - True-size SVG and DXF cut files for the sign parts, on named layers
-  (`FACE`, `WALLS`, `BACK`, `LEDGE`, `BASE`, `TOP`, `LETTERS`, `BOARD`, `FRAME`, `WALL`).
+  (`FACE`, `WALLS`, `BACK`, `LEDGE`, `BASE`, `TOP`, `LETTERS`, `BOARD`, `FRAME`, `WALL`, `PLYBACK`).
 - The same files in the export ZIP under `cad/letters*`, plus one file per part.
 - An inline preview of the cut file in the Sign panel.
 
@@ -68,7 +70,8 @@ node tools-smoke-test.js index.html
 ```
 
 `test:sign` now also checks the halo, face and frame styles, the side-lit, trimless and
-double-layer shells, the cut layers of every style, the named SVG layers with `LABELS`
+double-layer shells, the printed-back, full-3D, hollow-back and thin-edge styles, the
+cut layers of every style, the named SVG layers with `LABELS`
 kept apart, the DXF `$INSUNITS`/layer table, and that the cut coordinates come from the
 model contours. It also checks that each new style is closed, on the bed and needs no
 support. The smoke test covers every tab, preset, object and export path;

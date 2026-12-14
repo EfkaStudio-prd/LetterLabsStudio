@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1200 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="leterlabs-architecture-title leterlabs-architecture-desc" id="leterlabs-architecture-root">
+        <title id="leterlabs-architecture-title">Leterlabs Studio letter pipeline</title>
+        <desc id="leterlabs-architecture-desc">Text and built-in fonts are traced by buildSign into signInfo.cad polygons in millimetres, the single source for the printable mesh, the true-size SVG and DXF cut files, and the 3D preview.</desc>
+        <defs>
+      <style>#leterlabs-architecture-root { --color-paper:   #f7f4ef;
+      --color-ink:     #24272a;
+      --color-muted:   #5b6670;
+      --color-accent:  #1f6f8b;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', Georgia, serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #leterlabs-architecture-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #leterlabs-architecture-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#leterlabs-architecture-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="leterlabs-architecture-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5b6670"/></marker>
+          <marker id="leterlabs-architecture-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f6f8b"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f7f4ef"/>
+
+        <!-- Title inside the SVG so the exported diagram stands alone in the README -->
+        <text x="32" y="44" fill="#5b6670" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LETERLABS STUDIO · LETTER PIPELINE</text>
+        <text x="32" y="80" fill="#24272a" font-size="27" font-family="'Instrument Serif', Georgia, serif">One contour in millimetres, three products</text>
+        <text x="32" y="102" fill="#5b6670" font-size="12" font-family="'Geist', system-ui, sans-serif">The traced polygons are never re-traced from the preview, and no G-code is faked.</text>
+
+        <!-- Zones (before arrows and nodes) -->
+        <rect x="32" y="124" width="600" height="352" rx="8" fill="#24272a" stroke="#24272a" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.12"/>
+        <rect x="56" y="128" width="168" height="13" rx="2" fill="#f7f4ef"/>
+        <text x="140" y="138" fill="#6b7680" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">BROWSER · INDEX.HTML</text>
+
+        <rect x="680" y="124" width="488" height="352" rx="8" fill="#24272a" stroke="#24272a" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.12"/>
+        <rect x="704" y="128" width="128" height="13" rx="2" fill="#f7f4ef"/>
+        <text x="768" y="138" fill="#6b7680" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">EXPORTS · SAME POLYGONS</text>
+
+        <!-- Arrows (before nodes) -->
+        <line x1="304" y1="206" x2="352" y2="206" stroke="#5b6670" stroke-width="1.2" marker-end="url(#leterlabs-architecture-arrow)"/>
+        <line x1="440" y1="244" x2="440" y2="320" stroke="#1f6f8b" stroke-width="1.4" marker-end="url(#leterlabs-architecture-arrow-accent)"/>
+        <path d="M 528,344 H 596 Q 604,344 604,336 V 204 Q 604,196 612,196 H 724" fill="none" stroke="#5b6670" stroke-width="1.2" marker-end="url(#leterlabs-architecture-arrow)"/>
+        <path d="M 528,368 H 618 Q 626,368 626,360 V 300 Q 626,292 634,292 H 724" fill="none" stroke="#5b6670" stroke-width="1.2" marker-end="url(#leterlabs-architecture-arrow)"/>
+        <line x1="528" y1="392" x2="724" y2="392" stroke="#5b6670" stroke-width="1.2" marker-end="url(#leterlabs-architecture-arrow)"/>
+        <path d="M 348,512 V 482" fill="none" stroke="#5b6670" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#leterlabs-architecture-arrow)"/>
+
+        <!-- Arrow labels (masked, beside their segment) -->
+        <rect x="448" y="273" width="76" height="14" rx="2" fill="#f7f4ef"/>
+        <text x="486" y="283" fill="#1f6f8b" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SDF TRACE</text>
+        <rect x="634" y="319" width="44" height="14" rx="2" fill="#f7f4ef"/>
+        <text x="656" y="329" fill="#5b6670" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">IN MM</text>
+        <rect x="356" y="490" width="84" height="14" rx="2" fill="#f7f4ef"/>
+        <text x="398" y="500" fill="#5b6670" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BUILD-TIME</text>
+
+        <!-- Node: Text & settings -->
+        <rect x="64" y="168" width="240" height="76" rx="6" fill="#f7f4ef"/>
+        <rect x="64" y="168" width="240" height="76" rx="6" fill="#5b6670" stroke="#5b6670" stroke-width="1" fill-opacity="0.06"/>
+        <rect x="72" y="176" width="44" height="12" rx="2" fill="none" stroke="#5b6670" stroke-width="0.8" stroke-opacity="0.45"/>
+        <text x="94" y="185" fill="#5b6670" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">INPUT</text>
+        <text x="184" y="212" fill="#24272a" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Text &amp; settings</text>
+        <text x="184" y="230" fill="#5b6670" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">signFields · 9 styles · mounts</text>
+
+        <!-- Node: Fonts & traced mask -->
+        <rect x="352" y="168" width="240" height="76" rx="6" fill="#f7f4ef"/>
+        <rect x="352" y="168" width="240" height="76" rx="6" fill="#5b6670" stroke="#5b6670" stroke-width="1" fill-opacity="0.06"/>
+        <rect x="360" y="176" width="44" height="12" rx="2" fill="none" stroke="#5b6670" stroke-width="0.8" stroke-opacity="0.45"/>
+        <text x="382" y="185" fill="#5b6670" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">FONTS</text>
+        <text x="472" y="212" fill="#24272a" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Fonts &amp; traced mask</text>
+        <text x="472" y="230" fill="#5b6670" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">built-in WOFF2 · canvas SDF</text>
+
+        <!-- Node: buildSign (focal) -->
+        <rect x="208" y="320" width="320" height="84" rx="6" fill="#f7f4ef"/>
+        <rect x="208" y="320" width="320" height="84" rx="6" fill="#1f6f8b" stroke="#1f6f8b" stroke-width="1.2" fill-opacity="0.08"/>
+        <rect x="216" y="328" width="112" height="12" rx="2" fill="none" stroke="#1f6f8b" stroke-width="0.8" stroke-opacity="0.55"/>
+        <text x="272" y="337" fill="#1f6f8b" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SOURCE OF TRUTH</text>
+        <text x="368" y="366" fill="#24272a" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">buildSign → signInfo.cad</text>
+        <text x="368" y="385" fill="#5b6670" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">polygons in mm · one contour, kept once</text>
+
+        <!-- Node: Printable mesh -->
+        <rect x="724" y="160" width="400" height="72" rx="6" fill="#f7f4ef"/>
+        <rect x="724" y="160" width="400" height="72" rx="6" fill="#5b6670" stroke="#5b6670" stroke-width="1" fill-opacity="0.06"/>
+        <rect x="732" y="168" width="44" height="12" rx="2" fill="none" stroke="#5b6670" stroke-width="0.8" stroke-opacity="0.45"/>
+        <text x="754" y="177" fill="#5b6670" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PRINT</text>
+        <text x="924" y="202" fill="#24272a" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Printable mesh</text>
+        <text x="924" y="219" fill="#5b6670" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3MF · STL · OBJ — core.js solids</text>
+
+        <!-- Node: Cut files -->
+        <rect x="724" y="256" width="400" height="72" rx="6" fill="#f7f4ef"/>
+        <rect x="724" y="256" width="400" height="72" rx="6" fill="#5b6670" stroke="#5b6670" stroke-width="1" fill-opacity="0.06"/>
+        <rect x="732" y="264" width="76" height="12" rx="2" fill="none" stroke="#5b6670" stroke-width="0.8" stroke-opacity="0.45"/>
+        <text x="770" y="273" fill="#5b6670" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LASER · CNC</text>
+        <text x="924" y="298" fill="#24272a" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">True-size cut files</text>
+        <text x="924" y="315" fill="#5b6670" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">SVG · DXF — named layers, in mm</text>
+
+        <!-- Node: Preview & guidance -->
+        <rect x="724" y="352" width="400" height="72" rx="6" fill="#f7f4ef"/>
+        <rect x="724" y="352" width="400" height="72" rx="6" fill="#5b6670" stroke="#5b6670" stroke-width="1" fill-opacity="0.06"/>
+        <rect x="732" y="360" width="64" height="12" rx="2" fill="none" stroke="#5b6670" stroke-width="0.8" stroke-opacity="0.45"/>
+        <text x="764" y="369" fill="#5b6670" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PREVIEW</text>
+        <text x="924" y="394" fill="#24272a" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Preview &amp; guidance</text>
+        <text x="924" y="411" fill="#5b6670" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Three.js · LED strip length · mounts</text>
+
+        <!-- Node: build.py (build-time) -->
+        <rect x="64" y="512" width="568" height="72" rx="6" fill="#f7f4ef"/>
+        <rect x="64" y="512" width="568" height="72" rx="6" fill="none" stroke="#5b6670" stroke-width="1" stroke-dasharray="5,4"/>
+        <rect x="72" y="520" width="44" height="12" rx="2" fill="none" stroke="#5b6670" stroke-width="0.8" stroke-opacity="0.45"/>
+        <text x="94" y="529" fill="#5b6670" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BUILD</text>
+        <text x="348" y="554" fill="#24272a" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">build.py → index.html</text>
+        <text x="348" y="571" fill="#5b6670" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">src/core.js + src/app.html + fonts/ + MANUAL.md</text>
+
+        <!-- Legend (bottom strip) -->
+        <line x1="724" y1="548" x2="760" y2="548" stroke="#5b6670" stroke-width="1.2" marker-end="url(#leterlabs-architecture-arrow)"/>
+        <text x="768" y="552" fill="#5b6670" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">DATA FLOW</text>
+        <line x1="852" y1="548" x2="888" y2="548" stroke="#1f6f8b" stroke-width="1.4" marker-end="url(#leterlabs-architecture-arrow-accent)"/>
+        <text x="896" y="552" fill="#5b6670" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">TO THE SOURCE OF TRUTH</text>
+        <line x1="724" y1="572" x2="760" y2="572" stroke="#5b6670" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#leterlabs-architecture-arrow)"/>
+        <text x="768" y="576" fill="#5b6670" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.08em">BUILD-TIME ONLY</text>
+      </svg>

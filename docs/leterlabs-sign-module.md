@@ -1,6 +1,6 @@
 # Leterlabs Studio by Dwirafa Studio — letter module
 
-Status: working draft on branch `letterlabs`, built with `python3 build.py`.
+Status: shipped in this fork ([EfkaStudio-prd/LetterLabsStudio](https://github.com/EfkaStudio-prd/LetterLabsStudio)) on branch `letterlabs` and synced to `main`; built with `python3 build.py`. Design diagram: [leterlabs-architecture.svg](leterlabs-architecture.svg) (source: [leterlabs-architecture.html](leterlabs-architecture.html)).
 
 ## What it adds
 

@@ -3,6 +3,19 @@
 Every release of Maker Forge, newest first. The [README](README.md) describes the app as it is now, and the
 [user manual](MANUAL.md) explains how to use it. Developer notes for each release are in [HANDOFF.md](HANDOFF.md).
 
+## Unreleased — Leterlabs Studio (this fork)
+
+Rebranded fork of Maker Forge 0.71.1, presented as **Leterlabs Studio by Dwirafa Studio**. The Maker Forge engine, project format and `makerforge.*` storage keys are kept compatible.
+
+**New**
+- **Nine letter styles** on Make → Sign: Solid, Front-lit channel, Halo, Face, Ledge frame, Neon, plus **Side-lit** (translucent returns, opaque cap with a lit border), **Double layer** (full base + inset top in two colours, glued) and **Trimless** (flush face, no ledge). Separate filaments for returns, caps and top layers; keyhole/screw mounts through back plates; LED strip length worked out.
+- **True-size SVG and DXF cut files** for every sign style, written from the model's own millimetre contours (`signInfo.cad`) on named layers (`FACE`, `WALLS`, `BACK`, `LEDGE`, `BASE`, `TOP`, `LETTERS`, `BOARD`, `FRAME`, `WALL`), in the panel preview and in the export ZIP under `cad/letters*`. No traced screenshots, no fake G-code.
+- **24 signage fonts** (OFL, built in as subsets): Monoton, Bungee Shade/Inline/Hairline/Outline, Audiowide, Russo One, Black Ops One, Staatliches, Squada One, Rubik Mono One, Zen Dots, Michroma, Archivo Black, Wallpoet, Faster One, Rammetto One, Shrikhand, Saira Stencil One, Teko, Passion One, Chakra Petch, Rajdhani and Rye.
+- Letter-pipeline **design diagram** in [docs/leterlabs-architecture.svg](docs/leterlabs-architecture.svg) (source: `.html`), and the module notes in [docs/leterlabs-sign-module.md](docs/leterlabs-sign-module.md).
+
+**Fixed**
+- Nothing this time: the pinned solid-letter keyhole support note (~45 mm²) and the channel-ledge tracing were verified unchanged in behaviour, and the new styles are support-free apart from that known solid keyhole roof.
+
 ## 0.71.1
 
 Safer on its website, next to Maker Forge Bench.

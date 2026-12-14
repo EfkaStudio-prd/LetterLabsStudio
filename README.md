@@ -4,6 +4,8 @@
 
 Free and open source (MIT). One HTML file: no install, no account, no uploads. It runs on your own computer, tablet or phone, even offline.
 
+> **This repository is a rebranded fork.** [EfkaStudio-prd/LetterLabsStudio](https://github.com/EfkaStudio-prd/LetterLabsStudio) is forked from [Retr0Plus95/Maker-Forge](https://github.com/Retr0Plus95/Maker-Forge) at 0.71.1 and presented as **Leterlabs Studio by Dwirafa Studio**, keeping the Maker Forge engine and its MIT attribution. Internal names stay compatible by design — the `MakerForge` object, the `"Maker Forge"` project key and the `makerforge.*` storage keys — so projects saved by either build open unchanged here.
+
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-2a9d8f)](LICENSE)
 [![Version 0.71.1](https://img.shields.io/badge/version-0.71.1-1f6f8b)](CHANGELOG.md)
 [![Runs in the browser](https://img.shields.io/badge/runs%20in-your%20browser-e9c46a)](#get-started-in-a-minute)
@@ -12,6 +14,41 @@ Free and open source (MIT). One HTML file: no install, no account, no uploads. I
 **[Get started](#get-started-in-a-minute)** · **[User manual](MANUAL.md)** · **[What's new](CHANGELOG.md)** · **[Examples](#what-you-can-make)** · **[FAQ](#questions)**
 
 ![Leterlabs Studio with the iron-on patch example: the settings on the left, the 3D preview in the middle and the Start from sidebar on the right](docs/manual/overview.jpg)
+
+---
+
+## What's new in this fork: the Leterlabs sign module
+
+The sign work lives on the Make → Sign page and is built around one rule: **the traced millimetre contours are the single source for every product** — the printable mesh, the true-size SVG/DXF cut files and the guidance in the panel. Cut files are never traced from the 3D preview or a screenshot, and there is no fake G-code: no slicer/CAM engine is bundled, so exports stay honest (mesh for printers, contours for laser/CNC).
+
+![Leterlabs Studio letter pipeline: text and built-in fonts are traced by buildSign into signInfo.cad polygons in millimetres, the single source for the printable mesh, the true-size SVG and DXF cut files, and the 3D preview](docs/leterlabs-architecture.svg)
+
+<sub>Design diagram — source: [docs/leterlabs-architecture.html](docs/leterlabs-architecture.html) · module notes: [docs/leterlabs-sign-module.md](docs/leterlabs-sign-module.md)</sub>
+
+**Nine letter styles**, each printing flat on its back and needing no supports:
+
+| Style | Geometry | Parts (filaments) | Cut-file layers |
+| --- | --- | --- | --- |
+| **Solid** | Thick letters; keyhole or pin pockets in the back | Letters | `LETTERS` (`BACK` on a board) |
+| **Front-lit** | Hollow channel letters; diffuser faces drop onto a 45° ledge | Letters + Diffuser faces | `FACE`, `WALLS`, `BACK`, `LEDGE` |
+| **Halo** | Closed face with returns, open back for back-light spill | Halo letters | `FACE`, `WALLS` |
+| **Face** | Flat face panels to print thin or cut from acrylic | Face panels | `FACE` |
+| **Ledge frame** | Frame only: walls with an inner ledge, open both sides | Ledge frames | `FRAME`, `WALL` |
+| **Neon** | Groove for silicone LED neon strip on a board round the text | Board + Walls | `BOARD`, `WALLS` |
+| **Side-lit** | Back plate + translucent returns; opaque cap overlaps the returns by 0.5 mm, leaving a lit border | Returns and backs + Face caps | `FACE`, `WALLS`, `BACK` |
+| **Trimless** | Back plate printed with the walls; full-size face sits flush, no ledge | Trimless bodies + Face caps | `FACE`, `WALLS`, `BACK` |
+| **Double layer** | Full base + inset top face, printed flat in two colours and glued | Base letters + Top letters | `BASE`, `TOP` |
+
+Side-lit and trimless mount through the back plate (keyholes or screw holes, heads inside the hollow letter) and can add a wire hole per letter; double layer keeps its keyhole/pin pockets in the base, hidden by the top. The panel works out the LED strip length for the lit styles. Every style also offers separate letters, a joining rail, or a board.
+
+**24 signage faces were added** (all OFL, built in as WOFF2 subsets — the browser only decodes the subsets a sign uses):
+
+- *Advertising batch:* Monoton, Bungee Shade, Bungee Inline, Audiowide, Russo One, Black Ops One, Staatliches, Squada One, Rubik Mono One, Zen Dots, Michroma, Archivo Black.
+- *Signage batch:* Bungee Hairline, Bungee Outline, Wallpoet, Faster One, Rammetto One, Shrikhand, Saira Stencil One, Teko 700, Passion One 700, Chakra Petch 700, Rajdhani 700, Rye.
+
+Together with the original lettering fonts that makes 58 families in `FONTS` (plus Atkinson Hyperlegible for Easy reading), packed as 171 subset files. Licences per font: [fonts/LICENSES.md](fonts/LICENSES.md) — check them before commercial production runs.
+
+**Not yet ported:** the Akson3D-style catalogue (Printed back, Front-lit full 3D with caps inside, Hollow back, thin-edge acrylic with plywood back, Double LED, Two-tone front) is *not* in this build under those names; a few are close to Front-lit/Halo/Double layer, the rest are planned as new increments here, not copies.
 
 ---
 
@@ -135,7 +172,7 @@ More pictures of the painter, phone cases, project boxes and printers are in [Wh
 
 ## Get started in a minute
 
-1. **Get the app.** Download [`index.html`](index.html) (on GitHub: open it, then **Download raw file**), or clone this repository. Open it in Chrome, Edge, Firefox or Safari. That is the whole install. Every earlier version is on the [Releases page](https://github.com/Retr0Plus95/Maker-Forge/releases) too.
+1. **Get the app.** Download [`index.html`](index.html) (on GitHub: open it, then **Download raw file**), or clone this repository. Open it in Chrome, Edge, Firefox or Safari. That is the whole install. Earlier Maker Forge versions are on the [upstream Releases page](https://github.com/Retr0Plus95/Maker-Forge/releases); this fork's own releases, when published, will be on this repository's Releases page.
 2. **Pick something** under **Start from**: a keychain, a business card, a patch, a puzzle, a phone case. A finished example appears.
 3. **Add your picture** on the **Art** tab. It takes the example's place.
 4. **Choose your printer** and set your filament colours on the **Colours** tab.
@@ -183,11 +220,12 @@ The [user manual](MANUAL.md) walks through every tab, tool and setting, with pri
 
 ## For developers
 
-Leterlabs Studio is plain JavaScript with no framework and no build toolchain beyond one small Python script. It is a fork of Maker Forge (MIT), so the commands below use the upstream repository; this fork keeps the same layout.
+Leterlabs Studio is plain JavaScript with no framework and no build toolchain beyond one small Python script. This repository — [EfkaStudio-prd/LetterLabsStudio](https://github.com/EfkaStudio-prd/LetterLabsStudio) — is a fork of Maker Forge (MIT) and keeps the same layout. To track upstream fixes you can also add it as a remote:
 
 ```bash
-git clone https://github.com/Retr0Plus95/Maker-Forge.git
-cd Maker-Forge
+git clone https://github.com/EfkaStudio-prd/LetterLabsStudio.git
+cd LetterLabsStudio
+git remote add upstream https://github.com/Retr0Plus95/Maker-Forge.git   # optional
 npm install          # test dependencies only
 python3 build.py     # packs src/core.js, src/examples.js, the fonts, the manual and the Start pictures into index.html
 ```
@@ -198,6 +236,8 @@ python3 build.py     # packs src/core.js, src/examples.js, the fonts, the manual
 | `src/app.html` | The interface, the object generators and the exports |
 | `src/examples.js` | The example pictures (drawn in code) and which Start button opens which |
 | `MANUAL.md` | The user manual, also built into the app |
+| `docs/leterlabs-sign-module.md` | The Leterlabs sign module: architecture rules, size budget, verification and known limits |
+| `docs/leterlabs-architecture.html` / `.svg` | The letter-pipeline design diagram (HTML source and the SVG embedded above) |
 | `tools-*.js` | Headless tests (jsdom and a software canvas), a real-browser check (Playwright), and the tools that render the Start pictures and the screenshots |
 | `HANDOFF.md` | Architecture notes, known issues and the history of every session |
 
@@ -215,7 +255,8 @@ npm run test:tracer && npm run test:print        # traced parts against known si
 npm run test:cut                                 # engraving, inlays and cutting flat (Manifold from models/)
 npm run test:card                                # business cards: every QR code read back from the printed card
 npm run test:fit                                 # gears, threads, hinges, fix-it parts, the keychain's second line and credit
-npm run test:sign && npm run test:relief         # signs; the relief (and the depth model, if a copy is in models/)
+npm run test:sign && npm run test:relief         # signs (all nine styles, cut layers, mounts); the relief (and the depth model, if a copy is in models/)
+node tools-audit.js index.html sign              # every sign control moved to both ends; dead controls flagged
 npm run test:doctor                              # the model doctor: what is wrong with a mesh, repairing and simplifying
 npm run check:browser                            # the real app in Chromium: layout, fonts, errors, screenshots
 node tools-thumbs.js index.html                  # re-render the Start pictures after changing an example
@@ -245,6 +286,8 @@ image / text  ->  mask per filament (colour quantisation, k-means palette)
                   3mf / obj / stl with extruder assignment
 ```
 
+Signs follow the same discipline with their own pipeline (see the [design diagram](#whats-new-in-this-fork-the-leterlabs-sign-module)): `buildSign` traces the signed-distance field of the rendered text into polygons in millimetres and keeps them in `signInfo.cad`. The printable parts are extrusions of those polygons, and `MakerForge.signCAD` writes the true-size SVG/DXF from the very same list — mesh, cut files and the strip-length/mounting advice can never drift apart, and a prettier preview never changes an export. Detail and limits: [docs/leterlabs-sign-module.md](docs/leterlabs-sign-module.md).
+
 Keeping it quick on big models and small devices:
 
 - The 3D view is drawn only when something it shows has changed.
@@ -270,6 +313,6 @@ Everything runs locally; the threats worth defending are a hostile **project fil
 
 ## Licence
 
-MIT: see [LICENSE](LICENSE). Leterlabs Studio is a rebranded fork of Maker Forge; the original Maker Forge copyright and this fork's changes are both kept in the licence file. The example pictures are part of the app and share its licence. The fonts in `fonts/`, also built into `index.html`, keep their own licences (SIL Open Font License 1.1, or Apache 2.0 for five of them): see [fonts/LICENSES.md](fonts/LICENSES.md). The AI figure finder's model in `models/` is U²-Net, and the copy of Manifold there (which engraves and cuts) is Manifold 3.5.4, both under the Apache License 2.0: see [models/LICENSE.md](models/LICENSE.md).
+MIT: see [LICENSE](LICENSE). Leterlabs Studio is a rebranded fork of [Retr0Plus95/Maker-Forge](https://github.com/Retr0Plus95/Maker-Forge); the original Maker Forge copyright and this fork's changes are both kept in the licence file. The example pictures are part of the app and share its licence. The fonts in `fonts/`, also built into `index.html`, keep their own licences (SIL Open Font License 1.1, or Apache 2.0 for five of them): see [fonts/LICENSES.md](fonts/LICENSES.md). The AI figure finder's model in `models/` is U²-Net, and the copy of Manifold there (which engraves and cuts) is Manifold 3.5.4, both under the Apache License 2.0: see [models/LICENSE.md](models/LICENSE.md).
 
 <sub>Keywords: multi-colour 3D printing, 3D printed business card, business card generator, QR code business card, NFC business card, vCard QR code, multi-color 3D print, multicolor, 3MF generator, image to STL, photo to STL, logo to 3D print, SVG to STL, keychain generator, name tag maker, sign maker, channel letters, LED sign, neon sign, house number, photo to relief, depth map, bas-relief, mesh repair, STL repair, fix STL, simplify mesh, decimate, gear generator, spur gear, bolt and nut, thread generator, metric thread, print-in-place hinge, snap fit, fit test, tolerance test, replacement knob, D shaft knob, shelf pin, battery cover, cable clip, spacer, leg cap, inline fuse holder, 5x20 fuse holder, fix-it parts, lithophane maker, lithophane lamp, jigsaw puzzle generator, cookie cutter generator, phone case generator, iPhone case STL, project box generator, electronics enclosure, split model for print bed, large enclosure in parts, ESP32-CAM case, PIR sensor case, DIN rail enclosure, SKÅDIS, pegboard, Raspberry Pi case, PCB art, lightbox, shadow box, plastic canvas, pixel art, bobble head, iron-on patch, car badge, Christmas ornament, color painting, GLB to 3MF, glTF to 3MF, GLB to STL, AI 3D model printing, Meshy, Tripo, Rodin, textured model to multi-colour, OBJ vertex colors, remove background, background remover, logo background removal, AI cut-out, wrap picture around cylinder, Bambu Lab AMS, AMS lite, Prusa MMU3, Creality CFS, Anycubic ACE, Bambu Studio, OrcaSlicer, PrusaSlicer, TPU, PETG, PLA, free, open source, browser-based, offline, no install, works on phone, mobile, tablet, iPad, Android.</sub>
